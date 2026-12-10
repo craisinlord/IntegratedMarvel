@@ -23,10 +23,11 @@ public final class HeroToggles {
     public static final HeroPower.Toggle SUPER_LEAP = new HeroPower.Toggle("integrated_superheroes_off_jump", "Super Leap", () -> Items.RABBIT_FOOT);
     public static final HeroPower.Toggle SENSES = new HeroPower.Toggle("integrated_superheroes_off_senses", "Heightened Senses", () -> Items.ENDER_EYE);
     public static final HeroPower.Toggle FLIGHT = new HeroPower.Toggle("integrated_superheroes_off_flight", "Flight", () -> Items.ELYTRA);
-    public static final HeroPower.Toggle SUPERSONIC = new HeroPower.Toggle("integrated_superheroes_on_supersonic", "Supersonic", () -> Items.FIREWORK_ROCKET, false);
+    public static final HeroPower.Toggle SUPERSONIC = new HeroPower.Toggle("integrated_superheroes_off_supersonic", "Supersonic", () -> Items.FIREWORK_ROCKET);
+    public static final HeroPower.Toggle DASH = new HeroPower.Toggle("integrated_superheroes_off_dash", "Double-Tap Dash", () -> Items.FEATHER);
 
     private static final String SPIDER_ID = "spider_powers_peter_parker";
-    private static final Set<String> SPIDER_TOGGLES = Set.of("wall_crawling", "super_jump", "spider_sense");
+    private static final Set<String> SPIDER_TOGGLES = Set.of("wall_crawling", "super_jump", "spider_sense", "integrated_superheroes_off_dash");
 
     private HeroToggles() {
     }
@@ -39,6 +40,10 @@ public final class HeroToggles {
         }
         toggles.addAll(List.of(others));
         return List.copyOf(toggles);
+    }
+
+    public static boolean dashAllowed(Player player) {
+        return !HeroPowers.data(player).hasPassivePower(DASH.flag());
     }
 
     public static boolean isOn(Player player, HeroPower.Toggle toggle) {

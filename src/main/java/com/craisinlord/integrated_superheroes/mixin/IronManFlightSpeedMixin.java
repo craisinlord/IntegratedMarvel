@@ -18,7 +18,12 @@ public abstract class IronManFlightSpeedMixin {
         String suit = IronManSuits.fullSuitId(player);
         IronManSuits.Stats stats = suit == null ? null : IronManSuits.get(suit);
         if (stats != null) {
-            cir.setReturnValue(cir.getReturnValue() * stats.flightSpeed().get().floatValue());
+            float boost = com.craisinlord.integrated_superheroes.suit.RoyalSuitAbilities.skyBoost(player)
+                    ? com.craisinlord.integrated_superheroes.suit.SuitAbilityConfig.SKY_FLIGHT_BOOST.get().floatValue() : 1.0F;
+            if (player.level().isClientSide) {
+                boost *= com.craisinlord.integrated_superheroes.compat.FlightClientConfig.suitThrottle();
+            }
+            cir.setReturnValue(cir.getReturnValue() * stats.flightSpeed().get().floatValue() * boost);
         }
     }
 }

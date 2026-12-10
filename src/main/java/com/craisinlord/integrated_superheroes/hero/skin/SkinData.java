@@ -58,10 +58,10 @@ public final class SkinData {
         builder.push("serumSkins");
         enabled = builder.comment("Lets serum skins change a hero's name, colours and small traits. When off, every serum uses its base look.")
                 .define("enabled", true);
-        costumes = builder.comment("Serums draw their hero's costume on the player as soon as they're injected.",
-                        "When off, players only see the costume after picking a look with /heroskin. The costume is only a look:",
+        costumes = builder.comment("Gaining a hero changes your look right away: serums draw their hero's costume on the player as soon as they're injected.",
+                        "When off, your look stays the same until you pick one with /heroskin. The costume is only a look:",
                         "it doesn't take the chest slot and grants nothing.")
-                .define("automaticLooks", true);
+                .define("automaticLooks", false);
         builder.pop();
     }
 

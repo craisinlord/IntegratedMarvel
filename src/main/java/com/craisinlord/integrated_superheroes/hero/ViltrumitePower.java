@@ -7,11 +7,19 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public final class ViltrumitePower {
     public static final String ID = "viltrumite_blood_omni_man";
     private static final String SUIT_GIVEN_TAG = "integrated_superheroes.viltrumite_suit_given";
+    public static final Map<String, String> SUITS = Map.of(
+            "conquest", "skin_conquest",
+            "lucan", "skin_lucan",
+            "thula", "skin_thula",
+            "vidor", "skin_vidor"
+    );
+    private static final String SLIM_SUIT = "skin_thula";
 
     private ViltrumitePower() {
     }
@@ -39,7 +47,8 @@ public final class ViltrumitePower {
                     public void extract(ServerPlayer player) {
                         ViltrumiteBridge.revoke(player);
                         player.removeTag(SUIT_GIVEN_TAG);
-                        if (ViltrumiteBridge.wearsSuit(player, MarvelBalanceConfig.VILTRUMITE_SUIT_SKIN.get())) {
+                        if (ViltrumiteBridge.wearsSuit(player, MarvelBalanceConfig.VILTRUMITE_SUIT_SKIN.get())
+                                || SUITS.values().stream().anyMatch(skin -> ViltrumiteBridge.wearsSuit(player, skin))) {
                             ViltrumiteBridge.setSuit(player, ViltrumiteBridge.SUIT_OFF, ViltrumiteBridge.SUIT_OFF);
                         }
                     }
@@ -53,6 +62,20 @@ public final class ViltrumitePower {
                     }
                 }
         );
+    }
+
+    public static void lookChosen(ServerPlayer player, String look) {
+        player.addTag(SUIT_GIVEN_TAG);
+        String named = SUITS.get(look);
+        if (named != null) {
+            ViltrumiteBridge.setSuit(player, named, ViltrumiteBridge.SUIT_OFF);
+            ViltrumiteBridge.setModel(player, SLIM_SUIT.equals(named) ? "slim" : "default");
+        } else if ("default".equals(look) && MarvelBalanceConfig.VILTRUMITE_SUIT.get()) {
+            ViltrumiteBridge.setSuit(player, MarvelBalanceConfig.VILTRUMITE_SUIT_SKIN.get(), MarvelBalanceConfig.VILTRUMITE_SUIT_CAPE.get());
+            ViltrumiteBridge.setModel(player, "default");
+        } else {
+            ViltrumiteBridge.setSuit(player, ViltrumiteBridge.SUIT_OFF, ViltrumiteBridge.SUIT_OFF);
+        }
     }
 
     public static void applyStats(ServerPlayer player) {

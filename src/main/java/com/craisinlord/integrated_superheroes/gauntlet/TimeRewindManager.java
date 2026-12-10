@@ -225,7 +225,7 @@ public final class TimeRewindManager {
     public static void rewind(GauntletCast cast) {
         ServerPlayer player = cast.player();
         ServerLevel level = cast.level();
-        double radius = cast.infinity() ? 64.0D : 32.0D;
+        double radius = cast.extent(32.0D, 64.0D);
         Vec3 center = player.position();
         List<Track> tracks = new ArrayList<>();
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),

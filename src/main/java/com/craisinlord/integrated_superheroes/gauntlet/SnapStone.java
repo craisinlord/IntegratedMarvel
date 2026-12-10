@@ -280,6 +280,14 @@ public final class SnapStone {
         }
     }
 
+    private static void snapBoss(ServerLevel level, LivingEntity boss) {
+        float cut = boss.getMaxHealth() * 0.2F;
+        boss.setHealth(Math.max(1.0F, boss.getHealth() - cut));
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.ASH, boss.getX(), boss.getY() + boss.getBbHeight() * 0.5D, boss.getZ(),
+                60, boss.getBbWidth() * 0.6D, boss.getBbHeight() * 0.4D, boss.getBbWidth() * 0.6D, 0.02D);
+        level.playSound(null, boss.blockPosition(), net.minecraft.sounds.SoundEvents.SAND_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 1.5F, 0.6F);
+    }
+
     private static boolean tickWave(MinecraftServer server, SnapWave wave) {
         int budget = Math.max(WAVE_MIN_PER_TICK, Mth.ceil(wave.victims.size() / (double) WAVE_TICKS));
         SnapSavedData data = wave.saves ? SnapSavedData.get(server) : null;
@@ -287,6 +295,12 @@ public final class SnapStone {
         while (budget-- > 0 && wave.cursor < wave.victims.size()) {
             LivingEntity target = wave.victims.get(wave.cursor++);
             if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) continue;
+            if (com.craisinlord.integrated_superheroes.compat.ModCompat.THEMATIC
+                    && com.craisinlord.integrated_superheroes.compat.thematic.BossKit.snapped(target)) continue;
+            if (com.craisinlord.integrated_superheroes.hero.HeroAbilities.isBoss(target)) {
+                snapBoss(level, target);
+                continue;
+            }
             CompoundTag snapshot = null;
             if (data != null && !(target instanceof Player)) {
                 CompoundTag tag = new CompoundTag();

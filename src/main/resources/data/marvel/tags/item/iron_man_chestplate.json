@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "integrated_superheroes:royal_assailant_iron_man_chestplate",
+      "required": false
+    },
+    {
+      "id": "integrated_superheroes:royal_guardian_iron_man_chestplate",
+      "required": false
+    },
+    {
+      "id": "integrated_superheroes:nightmare_iron_man_chestplate",
+      "required": false
+    },
+    {
+      "id": "integrated_superheroes:blood_crystal_iron_man_chestplate",
+      "required": false
+    },
+    {
+      "id": "integrated_superheroes:primordial_iron_man_chestplate",
+      "required": false
+    },
+    {
+      "id": "integrated_superheroes:tigers_eye_iron_man_chestplate",
+      "required": false
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public record GauntletAbility(String stone, int index, String id, int icon, Activation activation, Scroll scroll,
-                              boolean crouchVariant, boolean checksOwnCooldown, int defaultCooldown,
+                              boolean crouchVariant, boolean checksOwnCooldown, int defaultCooldown, int defaultRequiredStones,
                               Consumer<GauntletCast> handler, BiConsumer<GauntletCast, Double> scrollHandler) {
     public enum Activation { TAP, HOLD, CHARGE }
 
@@ -12,7 +12,7 @@ public record GauntletAbility(String stone, int index, String id, int icon, Acti
 
     public GauntletAbility withIndex(int newIndex) {
         return new GauntletAbility(stone, newIndex, id, icon, activation, scroll, crouchVariant, checksOwnCooldown,
-                defaultCooldown, handler, scrollHandler);
+                defaultCooldown, defaultRequiredStones, handler, scrollHandler);
     }
 
     public boolean held() {
@@ -23,9 +23,16 @@ public record GauntletAbility(String stone, int index, String id, int icon, Acti
         return GauntletConfig.isEnabled(stone, index);
     }
 
-    public int cooldownTicks(boolean infinity) {
-        int base = GauntletConfig.cooldown(stone, index, defaultCooldown);
-        return infinity ? base / 2 : base;
+    public int baseCooldown() {
+        return GauntletConfig.cooldown(stone, index, defaultCooldown);
+    }
+
+    public int cooldownTicks(GauntletTier tier) {
+        return tier.cooldown(baseCooldown());
+    }
+
+    public int requiredStones() {
+        return GauntletConfig.requiredStones(stone, index);
     }
 
     public String translationSuffix() {
@@ -54,6 +61,7 @@ public record GauntletAbility(String stone, int index, String id, int icon, Acti
         private BiConsumer<GauntletCast, Double> scrollHandler;
         private boolean crouch;
         private boolean ownCooldown;
+        private int needs = 1;
 
         private Builder(String id, int icon, Activation activation, int cooldown, Consumer<GauntletCast> handler) {
             this.id = id;
@@ -65,6 +73,11 @@ public record GauntletAbility(String stone, int index, String id, int icon, Acti
 
         public Builder crouch() {
             crouch = true;
+            return this;
+        }
+
+        public Builder needs(int stones) {
+            needs = stones;
             return this;
         }
 
@@ -81,7 +94,7 @@ public record GauntletAbility(String stone, int index, String id, int icon, Acti
 
         GauntletAbility build(String stone, int index) {
             return new GauntletAbility(stone, index, id, icon, activation, scroll, crouch, ownCooldown, cooldown,
-                    handler, scrollHandler);
+                    stone.equals("snap") ? 6 : needs, handler, scrollHandler);
         }
     }
 }

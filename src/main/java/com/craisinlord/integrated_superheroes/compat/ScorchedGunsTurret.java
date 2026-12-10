@@ -145,6 +145,14 @@ public final class ScorchedGunsTurret {
         return gun.getProjectileForItem(ammo).getDamage() / Math.max(1.0D, gun.getGeneral().getRate());
     }
 
+    public static boolean isGunAmmo(ItemStack stack) {
+        return isAmmo(stack);
+    }
+
+    public static boolean fireHeld(ServerPlayer player, ItemStack turret, Item ammo) {
+        return fire(player, turret, ammo);
+    }
+
     private static boolean isAmmo(ItemStack stack) {
         return !stack.isEmpty() && guns().containsKey(stack.getItem());
     }

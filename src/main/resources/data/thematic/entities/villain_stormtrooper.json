@@ -1,0 +1,54 @@
+{
+  "spawn_egg": {
+    "colors": [
+      "#E8E8E8",
+      "#1A1A1A"
+    ]
+  },
+  "type": "thematic:mob",
+  "size": [
+    0.6,
+    1.95
+  ],
+  "scale": 1.0,
+  "spawn_group": "monster",
+  "track_range": 10,
+  "boss": false,
+  "attributes": {
+    "minecraft:generic.max_health": 120.0,
+    "minecraft:generic.armor": 10.0,
+    "minecraft:generic.armor_toughness": 0.0,
+    "minecraft:generic.knockback_resistance": 0.3,
+    "minecraft:generic.movement_speed": 0.3,
+    "minecraft:generic.follow_range": 64.0,
+    "minecraft:generic.attack_damage": 6.0
+  },
+  "render": {
+    "kind": "worn_suit",
+    "model": "thematic:stormtrooper"
+  },
+  "suit": {
+    "id": "villain_stormtrooper",
+    "iv": 3
+  },
+  "persistent": true,
+  "morale": {
+    "break_chance": 0
+  },
+  "brain": {
+    "idle": [
+      {
+        "id": "thematic:random_walk",
+        "radius": 8,
+        "height": 3
+      }
+    ],
+    "fight": [
+      {
+        "id": "thematic:strafe_target",
+        "distance": 10
+      }
+    ]
+  },
+  "fire_immune": false
+}

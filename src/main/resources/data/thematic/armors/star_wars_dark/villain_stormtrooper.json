@@ -1,0 +1,30 @@
+{
+  "wip": true,
+  "creative": false,
+  "boss": false,
+  "tier": 4,
+  "model": "thematic:stormtrooper",
+  "mob_tempo": {
+    "gap": 30,
+    "evaluate": 8
+  },
+  "abilities": [],
+  "stats": [
+    {
+      "identifier": "thematic:base_generic_attack",
+      "minimum": 20,
+      "maximum": 30
+    },
+    {
+      "identifier": "thematic:base_generic_speed",
+      "minimum": 50,
+      "maximum": 60
+    },
+    {
+      "identifier": "thematic:base_defense",
+      "minimum": 20,
+      "maximum": 30
+    }
+  ],
+  "fighting_type": []
+}

@@ -53,9 +53,8 @@ public final class MindControlManager {
     }
 
     public static void acceptInput(ServerPlayer controller, MindControlInputPayload input) {
-        ItemStack gauntlet = InfinityGauntletStones.equippedGauntlet(controller);
-        if ((BY_CONTROLLER.containsKey(controller.getUUID()) || MindLinkManager.isLinked(controller.getUUID())) && !gauntlet.isEmpty()
-                && InfinityGauntletStones.hasStone(gauntlet, "mind")
+        boolean gauntletControl = BY_CONTROLLER.containsKey(controller.getUUID()) && hasEquippedMindGauntlet(controller);
+        if ((gauntletControl || MindLinkManager.isLinked(controller.getUUID()))
                 && Float.isFinite(input.yaw()) && Float.isFinite(input.pitch())) {
             INPUTS.put(controller.getUUID(), new MindControlInputPayload(input.up(), input.down(), input.left(), input.right(),
                     input.jump(), input.sprint(), input.attack(), net.minecraft.util.Mth.wrapDegrees(input.yaw()),

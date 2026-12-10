@@ -19,6 +19,7 @@
     "power:shazam_billy_batson/thunder_dash": { "min_range": 3, "max_range": 10, "weight": 10, "cast_ticks": 4, "active_ticks": 16 },
 
     "power:power_cosmic_norrin_radd/silver_surfer_cosmic_lance": { "min_range": 3, "max_range": 40, "weight": 12, "cast_ticks": 10 },
+    "power:power_cosmic_norrin_radd/silver_surfer_cosmic_barrier": { "min_range": 0, "max_range": 20, "weight": 6, "cast_ticks": 4, "active_ticks": 80 },
 
     "power:sonic_dinah_lance/canary_cry": { "min_range": 2, "max_range": 16, "weight": 10, "cast_ticks": 60, "active_ticks": 60 },
     "power:sonic_dinah_lance/sonic_burst": { "min_range": 0, "max_range": 5, "weight": 10, "cast_ticks": 8 },

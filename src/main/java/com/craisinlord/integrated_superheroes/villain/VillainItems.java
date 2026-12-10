@@ -18,6 +18,14 @@ public final class VillainItems {
             new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> BLACK_ADAM_SCARAB = ITEMS.registerSimpleItem("black_adam_scarab",
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> DOOMBOT_CIRCUITRY = ITEMS.registerSimpleItem("doombot_circuitry",
+            new Item.Properties().stacksTo(64).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> LATVERIAN_SIGIL = ITEMS.registerSimpleItem("latverian_sigil",
+            new Item.Properties().stacksTo(64).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> IMPERIAL_DURASTEEL = ITEMS.registerSimpleItem("imperial_durasteel",
+            new Item.Properties().stacksTo(64).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> BLEEDING_KYBER_CRYSTAL = ITEMS.registerSimpleItem("bleeding_kyber_crystal",
+            new Item.Properties().stacksTo(64).rarity(Rarity.EPIC).fireResistant());
 
     private VillainItems() {
     }

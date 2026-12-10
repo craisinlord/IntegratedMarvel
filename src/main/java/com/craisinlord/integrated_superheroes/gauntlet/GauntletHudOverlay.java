@@ -63,6 +63,7 @@ public final class GauntletHudOverlay {
             }
         }
 
+        drawPry(graphics, minecraft, left, top);
         GauntletAbility ability = GauntletAbilities.selected(gauntlet);
         if (ability == null) {
             RenderSystem.disableBlend();
@@ -83,6 +84,25 @@ public final class GauntletHudOverlay {
         drawCard(graphics, minecraft, gauntlet, ability, left + PANEL_WIDTH, top + PANEL_HEIGHT + 2);
     }
 
+    private static void drawPry(GuiGraphics graphics, Minecraft minecraft, int left, int top) {
+        float progress = GauntletInputClientEvents.pryProgress(minecraft);
+        if (progress < 0.0F) return;
+        String stone = GauntletInputClientEvents.pryStone();
+        int color = 0xFF000000 | GauntletAbilities.stoneColor(stone);
+        int barTop = top - 5;
+        graphics.fill(left, barTop, left + PANEL_WIDTH, barTop + 3, 0xA0000000);
+        graphics.fill(left, barTop, left + Math.round(PANEL_WIDTH * progress), barTop + 3, color);
+        Component label = Component.translatable("hud.integrated_superheroes.gauntlet.pry",
+                Component.translatable("item.integrated_superheroes." + stone + "_stone"));
+        float scale = 0.6F;
+        graphics.pose().pushPose();
+        graphics.pose().scale(scale, scale, 1.0F);
+        int width = minecraft.font.width(label);
+        graphics.drawString(minecraft.font, label, (int) ((left + PANEL_WIDTH) / scale) - width,
+                (int) ((barTop - 7) / scale), color, true);
+        graphics.pose().popPose();
+    }
+
     private static void drawIcon(GuiGraphics graphics, int icon, int x, int y) {
         if (icon >= 1000) {
             graphics.blit(screen("icon_" + (icon - 1000)), x, y, 16, 16, 16.0F, 0.0F, -16, 16, 16, 16);
@@ -101,7 +121,8 @@ public final class GauntletHudOverlay {
         boolean expanded = held || mode == GauntletClientConfig.CardMode.FULL;
         boolean infinity = GauntletAbilities.infinity(gauntlet);
         boolean scorched = minecraft.level != null && SnapStone.isScorched(gauntlet, minecraft.level.getGameTime());
-        CardKey key = new CardKey(ability, GauntletClientState.hud(), expanded, infinity, scorched, graphics.guiWidth(),
+        int stones = InfinityGauntletStones.installedStoneKeys(gauntlet).size();
+        CardKey key = new CardKey(ability, GauntletClientState.hud(), expanded, infinity, stones, scorched, graphics.guiWidth(),
                 graphics.guiHeight(), minecraft.getWindow().getGuiScale(), right, top,
                 minecraft.getLanguageManager().getSelected(), GauntletKeyMappings.ABILITY_INFO.saveString(),
                 GauntletKeyMappings.SCROLL_MODIFIER.saveString());
@@ -144,6 +165,8 @@ public final class GauntletHudOverlay {
         if (status != null) lines.add(new CardLine(status, 0xFFFFE080));
         if (key.infinity()) {
             lines.add(new CardLine(Component.translatable("hud.integrated_superheroes.gauntlet.infinity"), 0xFFFFD700));
+        } else {
+            lines.add(new CardLine(Component.translatable("hud.integrated_superheroes.gauntlet.resonance", key.stones()), 0xFFB8A0E0));
         }
         if (key.scorched()) {
             lines.add(new CardLine(Component.translatable("hud.integrated_superheroes.gauntlet.scorched"), 0xFF999999));
@@ -222,7 +245,7 @@ public final class GauntletHudOverlay {
     private record CardLine(Component text, int color) {
     }
 
-    private record CardKey(GauntletAbility ability, GauntletHudPayload hud, boolean expanded, boolean infinity, boolean scorched,
+    private record CardKey(GauntletAbility ability, GauntletHudPayload hud, boolean expanded, boolean infinity, int stones, boolean scorched,
                            int guiWidth, int guiHeight, double guiScale, int right, int top, String language, String infoKey,
                            String scrollKey) {
     }

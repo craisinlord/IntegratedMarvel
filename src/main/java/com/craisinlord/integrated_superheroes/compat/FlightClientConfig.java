@@ -9,6 +9,8 @@ public final class FlightClientConfig {
     public static final ModConfigSpec.BooleanValue FOV_EFFECT;
     public static final ModConfigSpec.DoubleValue FOV_EFFECT_SCALE;
     public static final ModConfigSpec.DoubleValue HERO_CAMERA_ROLL;
+    public static final ModConfigSpec.DoubleValue SUIT_THROTTLE;
+    public static final ModConfigSpec.IntValue SURFER_GEAR;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -23,6 +25,10 @@ public final class FlightClientConfig {
                 .defineInRange("fovEffectScale", 1.0D, 0.0D, 2.0D);
         HERO_CAMERA_ROLL = builder.comment("How far the camera leans into turns while a serum hero hovers without Viltrumite flight. 1 is the default, 0 is none, 2 is double.")
                 .defineInRange("heroCameraRoll", 1.0D, 0.0D, 2.0D);
+        SUIT_THROTTLE = builder.comment("Iron Man suit flight throttle, 0.1 to 1. Change it in game with the Suit Throttle Up/Down keys.")
+                .defineInRange("suitThrottle", 1.0D, 0.1D, 1.0D);
+        SURFER_GEAR = builder.comment("Silver Surfer board gear. Change it in game with the throttle keys or Shift + scroll while riding.")
+                .defineInRange("surferGear", 3, 1, 10);
         builder.pop();
         SPEC = builder.build();
     }
@@ -39,6 +45,28 @@ public final class FlightClientConfig {
 
     public static float heroCameraRoll() {
         return SPEC.isLoaded() ? HERO_CAMERA_ROLL.get().floatValue() : 1.0F;
+    }
+
+    public static float suitThrottle() {
+        return SPEC.isLoaded() ? SUIT_THROTTLE.get().floatValue() : 1.0F;
+    }
+
+    public static void setSuitThrottle(double value) {
+        if (SPEC.isLoaded()) {
+            SUIT_THROTTLE.set(Math.max(0.1D, Math.min(1.0D, value)));
+            SUIT_THROTTLE.save();
+        }
+    }
+
+    public static int surferGear() {
+        return SPEC.isLoaded() ? SURFER_GEAR.get() : 3;
+    }
+
+    public static void setSurferGear(int gear) {
+        if (SPEC.isLoaded()) {
+            SURFER_GEAR.set(Math.max(1, Math.min(10, gear)));
+            SURFER_GEAR.save();
+        }
     }
 
     public static boolean fovEffect() {

@@ -27,7 +27,7 @@ public final class SuitAbilityTracker {
 
     public static void sync(ServerPlayer player) {
         SuitContext context = player.isSpectator() ? null : SuitAbilities.context(player);
-        Map<String, String> wanted = new LinkedHashMap<>();
+        Map<String, String> wanted = new LinkedHashMap<>(SuitPowerItems.loadout(player));
         SuitAbilities.loadout(context == null ? null : context.suitId()).forEach(ability -> wanted.put(ability.name(), ability.displayName()));
         wanted.putAll(PymAbilities.loadout(player));
         Set<String> wantedNames = wanted.keySet();

@@ -5,12 +5,21 @@
   "plugin": "com.craisinlord.integrated_superheroes.mixin.IntegratedSuperheroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ThematicProgramServiceAccessor",
     "AnthologyBeamGriefMixin",
     "AlexsCavesEntityStateMixin",
     "AlexsCavesMagnetUtilMixin",
     "AlexsCavesMagnetoWalkMixin",
     "AlexsCavesMagnetoWeaponMixin",
     "AntarchyAntRideMixin",
+    "AntarchyPrimordialSuitMixin",
+    "AntarchyRoyalAssailantSuitMixin",
+    "AntarchyRoyalEligibilitySuitMixin",
+    "AntarchyRoyalJudgmentSuitMixin",
+    "AntarchyRoyalGuardianSuitMixin",
+    "AntarchyRoyalBoundarySuitMixin",
+    "AntarchyNightmareSuitMixin",
+    "AntarchyBloodCrystalSuitMixin",
     "BinaryFlightWalkMixin",
     "CaptainMarvelCostumeMixin",
     "CleanupRepairMixin",
@@ -27,6 +36,7 @@
     "InfinityGauntletTimeStopMixin",
     "InvisibleEffectParticlesMixin",
     "IronManFlameDamageMixin",
+    "IronManIcingMixin",
     "IronManFlightSpeedMixin",
     "IronManRepulsorCooldownMixin",
     "IronManRepulsorDamageMixin",
@@ -37,6 +47,7 @@
     "ThematicSuitEnchantabilityMixin",
     "SuitUpgradeEnchantmentMixin",
     "MarvelSuitPowerItemSlotMixin",
+    "MarvelSuitPowerItemGrantMixin",
     "IronManUnibeamMixin",
     "ItemDisplayAccessor",
     "ItemNameCleanupMixin",
@@ -117,6 +128,7 @@
     "ThematicPlayerFixMixin",
     "ThematicExplosionKnockbackMixin",
     "ThematicContentNamespaceMixin",
+    "ThematicRitualItemMixin",
     "ThematicGunNamespaceMixin",
     "ThematicFullSetMixin",
     "ThematicArmorStackFastMixin",
@@ -141,6 +153,10 @@
     "ThematicMoveTickGuardMixin"
   ],
   "client": [
+    "ThematicWalkControllerAccessor",
+    "ThematicGunClientHandlerAccessor",
+    "LegacyAgilityDashMixin",
+    "LegacyWheelDashToggleMixin",
     "ThematicStateFlagsClientMixin",
     "ThematicClientTraitCacheMixin",
     "MarvelPortalApertureMixin",
@@ -212,7 +228,8 @@
     "ThematicScorchedGunsHeldMixin",
     "ThematicKeyBlocksGuardMixin",
     "ThematicGaugeBarGuardMixin",
-    "ThematicMarkSigilGuardMixin"
+    "ThematicMarkSigilGuardMixin",
+    "AntarchyRoyalSuitKeysMixin"
   ],
   "injectors": {
     "defaultRequire": 1

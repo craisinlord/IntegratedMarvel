@@ -32,6 +32,8 @@ public final class GauntletAbilityController {
     public static final int ACTIVATE_START = 5;
     public static final int ACTIVATE_RELEASE = 6;
     public static final int ACTIVATE = 7;
+    public static final int PRY_START = 8;
+    public static final int PRY_STOP = 9;
     public static final String SCROLL_MODIFIER_KEY = "key.integrated_superheroes.gauntlet_scroll_modifier";
     private static final int MAX_BEAM_CHARGE_TICKS = 40;
     private static final int MAX_BEAM_BLOCKS = 768;
@@ -100,10 +102,22 @@ public final class GauntletAbilityController {
     }
 
     public static GauntletCast cast(ServerPlayer player, ItemStack gauntlet, GauntletAbility ability) {
-        return new GauntletCast(player, gauntlet, ability, GauntletAbilities.infinity(gauntlet), player.isShiftKeyDown());
+        return new GauntletCast(player, gauntlet, ability, GauntletTier.of(gauntlet), player.isShiftKeyDown());
     }
 
     public static void handleInput(ServerPlayer player, int action, double delta) {
+        if (action == ACTIVATE && MindLinkManager.isMartianLink(player.getUUID())) {
+            MindLinkManager.end(player.server, player.getUUID(), "mind_link_end");
+            return;
+        }
+        if (action == PRY_START) {
+            GauntletPry.start(player);
+            return;
+        }
+        if (action == PRY_STOP) {
+            GauntletPry.stop(player);
+            return;
+        }
         ItemStack gauntlet = InfinityGauntletStones.equippedGauntlet(player);
         if (gauntlet.isEmpty()) return;
         switch (action) {
@@ -130,7 +144,7 @@ public final class GauntletAbilityController {
         if (ability == null || ability.held() || ability.handler() == null) return;
         GauntletCast cast = cast(player, gauntlet, ability);
         if (!ability.checksOwnCooldown() && cast.onCooldown()) return;
-        ability.handler().accept(cast);
+        runScoped(() -> ability.handler().accept(cast));
     }
 
     public static boolean usesHeldActivation(ItemStack gauntlet) {
@@ -147,13 +161,14 @@ public final class GauntletAbilityController {
         if (!Double.isFinite(delta) || delta == 0.0D) return;
         GauntletAbility ability = GauntletAbilities.selected(gauntlet);
         if (ability == null || ability.scrollHandler() == null) return;
-        ability.scrollHandler().accept(cast(player, gauntlet, ability), Math.signum(delta));
+        GauntletCast cast = cast(player, gauntlet, ability);
+        runScoped(() -> ability.scrollHandler().accept(cast, Math.signum(delta)));
     }
 
     private static void cycleStone(ServerPlayer player, ItemStack gauntlet, int direction) {
         List<String> installed = new ArrayList<>();
         for (String stone : GauntletAbilities.STONES) {
-            if (GauntletAbilities.unlocked(gauntlet, stone) && GauntletConfig.hasEnabledAbility(stone)) installed.add(stone);
+            if (GauntletAbilities.hasAvailable(gauntlet, stone)) installed.add(stone);
         }
         if (installed.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.integrated_superheroes.gauntlet.no_stones"), true);
@@ -164,8 +179,8 @@ public final class GauntletAbilityController {
         String next = installed.get(Math.floorMod(current + direction, installed.size()));
         InfinityGauntletStones.setSelectedStone(gauntlet, next);
         int ability = InfinityGauntletStones.selectedAbility(gauntlet, next);
-        if (!GauntletConfig.isEnabled(next, ability)) {
-            ability = firstEnabledAbility(next);
+        if (!GauntletAbilities.available(gauntlet, GauntletAbilities.get(next, ability))) {
+            ability = Math.max(0, GauntletAbilities.firstAvailable(gauntlet, next));
             InfinityGauntletStones.setSelectedAbility(gauntlet, next, ability);
         }
         sendSelectionToast(player, next, ability);
@@ -175,22 +190,17 @@ public final class GauntletAbilityController {
         String stone = InfinityGauntletStones.selectedStone(gauntlet);
         int count = GauntletAbilities.count(stone);
         if (count == 0 || !GauntletAbilities.unlocked(gauntlet, stone)) return;
-        int current = InfinityGauntletStones.selectedAbility(gauntlet, stone);
+        GauntletAbility shown = GauntletAbilities.selected(gauntlet);
+        int current = shown != null && shown.stone().equals(stone) ? shown.index()
+                : InfinityGauntletStones.selectedAbility(gauntlet, stone);
         int next = current;
         for (int attempt = 0; attempt < count; attempt++) {
             next = Math.floorMod(next + direction, count);
-            if (GauntletConfig.isEnabled(stone, next)) break;
+            if (GauntletAbilities.available(gauntlet, GauntletAbilities.get(stone, next))) break;
         }
-        if (!GauntletConfig.isEnabled(stone, next)) return;
+        if (!GauntletAbilities.available(gauntlet, GauntletAbilities.get(stone, next))) return;
         InfinityGauntletStones.setSelectedAbility(gauntlet, stone, next);
         sendSelectionToast(player, stone, next);
-    }
-
-    private static int firstEnabledAbility(String stone) {
-        for (int ability = 0; ability < GauntletAbilities.count(stone); ability++) {
-            if (GauntletConfig.isEnabled(stone, ability)) return ability;
-        }
-        return 0;
     }
 
     private static void sendSelectionToast(ServerPlayer player, String stone, int ability) {
@@ -201,7 +211,8 @@ public final class GauntletAbilityController {
         ItemStack gauntlet = InfinityGauntletStones.equippedGauntlet(player);
         GauntletAbility ability = GauntletAbilities.selected(gauntlet);
         if (ability == null || !ability.held() || ability.handler() == null) return;
-        ability.handler().accept(cast(player, gauntlet, ability));
+        GauntletCast cast = cast(player, gauntlet, ability);
+        runScoped(() -> ability.handler().accept(cast));
     }
 
     public static void beginBeamCharge(GauntletCast cast, BeamKind kind) {
@@ -209,7 +220,7 @@ public final class GauntletAbilityController {
         ServerPlayer player = cast.player();
         long now = player.server.overworld().getGameTime();
         if (CHARGING_BEAMS.putIfAbsent(player.getUUID(), new ChargingBeam(kind, now, cast.ability(), cast.crouching(),
-                cast.infinity())) == null) {
+                cast.tier())) == null) {
             GauntletFx.cast(player, cast.ability().stone(), SoundEvents.BEACON_POWER_SELECT, 0.6F);
             player.displayClientMessage(Component.translatable("message.integrated_superheroes.gauntlet.charging",
                     Component.translatable("tooltip.integrated_superheroes.gauntlet.ability." + cast.ability().translationSuffix())), true);
@@ -225,7 +236,7 @@ public final class GauntletAbilityController {
         if (!stillSelected(gauntlet, charge.ability())) return;
         startBeam(player, charge, elapsed / (double) MAX_BEAM_CHARGE_TICKS);
         addAbilityCooldown(player, charge.ability().stone(), charge.ability().index(),
-                charge.ability().cooldownTicks(charge.infinity()));
+                charge.ability().cooldownTicks(charge.tier()));
     }
 
     private static boolean stillSelected(ItemStack gauntlet, GauntletAbility ability) {
@@ -237,12 +248,12 @@ public final class GauntletAbilityController {
         BeamKind kind = charging.kind();
         BeamSettings base = kind == BeamKind.INFINITY ? infinityBeamSettings()
                 : kind == BeamKind.MIND ? mindBeamSettings() : annihilationBeamSettings();
-        double power = GauntletConfig.powerMultiplier() * (charging.infinity() ? 2.0D : 1.0D);
+        double power = GauntletConfig.powerMultiplier() * (charging.tier().infinity() ? 2.0D : charging.tier().powerScale());
         boolean wide = kind == BeamKind.POWER && charging.wide();
         double width = wide ? 2.25D : 1.0D;
         double strength = (0.35D + Math.clamp(charge, 0.0D, 1.0D) * 0.65D) * power;
-        double reach = (0.5D + 0.5D * charge) * (charging.infinity() ? 2.0D : 1.0D);
-        float resistance = charging.infinity() ? Float.MAX_VALUE : base.maxTerrainResistance();
+        double reach = (0.5D + 0.5D * charge) * charging.tier().extentScale();
+        float resistance = charging.tier().infinity() ? Float.MAX_VALUE : base.maxTerrainResistance();
         BeamSettings settings = new BeamSettings(
                 base.range() * reach, base.targetTracking(), base.pathStep(),
                 Math.max(6, (int) Math.round(base.durationTicks() * (0.5D + 0.5D * charge) * (wide ? 1.5D : 1.0D))),
@@ -282,6 +293,21 @@ public final class GauntletAbilityController {
     private static BeamSettings infinityBeamSettings() {
         return new BeamSettings(96.0D, 0.0D, 1.5D, 24, 4, 1, 4.0F, 8.0F,
                 250.0F, 10.0F, 1, 96.0D, 0.0F, 0.0F, 0, 0.0F, 0.0F, 0.0F, false, false);
+    }
+
+    private static int damageScope;
+
+    public static void runScoped(Runnable action) {
+        damageScope++;
+        try {
+            action.run();
+        } finally {
+            damageScope--;
+        }
+    }
+
+    public static boolean inDamageScope() {
+        return damageScope > 0;
     }
 
     public static void tickBeam(ServerPlayer player) {
@@ -351,6 +377,14 @@ public final class GauntletAbilityController {
         }
     }
 
+    public static void releaseStone(ServerPlayer player, String stone) {
+        cancelBeam(player);
+        if (stone.equals("mind")) {
+            MindLinkManager.end(player.server, player.getUUID(), "mind_link_end");
+            MindControlManager.releaseController(player.getUUID());
+        }
+    }
+
     public static void clearSessionState() {
         ABILITY_COOLDOWNS.clear();
         CHARGING_BEAMS.clear();
@@ -371,5 +405,5 @@ public final class GauntletAbilityController {
     private record Cooldown(long endsAt, int duration) {}
     private record ActiveBeam(BeamController controller, BeamSettings settings, BeamKind kind, GauntletAbility ability,
                               Set<UUID> affected, java.util.Set<Long> allowedSections) {}
-    private record ChargingBeam(BeamKind kind, long startedAt, GauntletAbility ability, boolean wide, boolean infinity) {}
+    private record ChargingBeam(BeamKind kind, long startedAt, GauntletAbility ability, boolean wide, GauntletTier tier) {}
 }

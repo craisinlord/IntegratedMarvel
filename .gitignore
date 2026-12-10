@@ -10,7 +10,6 @@ build
 .settings
 .classpath
 .project
-.claude
 docs
 /docs
 libs/runtime/*.jar

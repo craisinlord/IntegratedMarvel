@@ -91,6 +91,17 @@ public final class HeroTogglesClient {
         }
     }
 
+    public static WheelSlice dashSlice(net.minecraft.world.entity.player.Player player) {
+        HeroPower.Toggle toggle = HeroToggles.DASH;
+        return new WheelSlice(
+                FALLBACK_ICON,
+                new ItemStack(toggle.icon().get()),
+                true,
+                Component.literal((HeroToggles.dashAllowed(player) ? "Disable " : "Enable ") + toggle.label()),
+                () -> PacketDistributor.sendToServer(new PowerSwapPacket(toggle.flag(), "toggle", List.of()))
+        );
+    }
+
     private static List<WheelSlice> slices(LocalPlayer player, HeroPower hero) {
         return hero.toggles().stream().map(toggle -> new WheelSlice(
                 FALLBACK_ICON,

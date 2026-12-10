@@ -197,6 +197,7 @@ public final class HeroContent {
         NeoForge.EVENT_BUS.addListener(InvisibleWomanPower::onAttack);
         NeoForge.EVENT_BUS.addListener(InvisibleWomanPower::onTarget);
         SuitStates.registerEvents();
+        com.craisinlord.integrated_superheroes.suit.SuitPowerItems.registerEvents();
         if (ModCompat.ANTARCHY) {
             PymAbilities.registerWheels();
             PymColony.register();
@@ -240,6 +241,7 @@ public final class HeroContent {
         ColossusPower.tickFastball(player);
         KittyPower.tickAny(player);
         SuitAbilityTracker.tick(player);
+        com.craisinlord.integrated_superheroes.suit.SuitPowerItems.tick(player);
         PymColony.tick(player);
         SuitStates.tick(player);
         SuitPassives.tick(player);
@@ -294,6 +296,7 @@ public final class HeroContent {
             HeroPowers.syncStats(player);
             SuitAbilityTracker.sync(player);
             KittyPower.onLogin(player);
+            MartianPower.clearStale(player);
             SonicPower.clearStale(player);
             IcemanPower.clearStale(player);
             BinaryPower.clearStale(player);
@@ -333,6 +336,7 @@ public final class HeroContent {
 
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            MartianPower.clearStale(player);
             HeroPowers.syncStats(player);
             SuitAbilityTracker.sync(player);
         }

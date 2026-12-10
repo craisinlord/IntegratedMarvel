@@ -4,23 +4,20 @@ import com.craisinlord.anthology.beam.BeamSettings;
 import com.craisinlord.anthology.beam.BeamTerrainMode;
 import com.craisinlord.integrated_superheroes.IntegratedSuperheroes;
 import com.craisinlord.integrated_superheroes.compat.ModCompat;
-import com.craisinlord.integrated_superheroes.compat.MorphShapeshift;
+import com.craisinlord.integrated_superheroes.compat.ViltrumiteBridge;
+import com.craisinlord.integrated_superheroes.gauntlet.MindLinkManager;
 import com.stxllarplanes.marvellegacy.data.PlayerData;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,10 +29,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -57,16 +54,12 @@ public final class MartianPower {
     private static final int VISION_COLOR = 0xFF2A2A;
     private static final String DENSITY = "density_shift";
     private static final String VANISH = "martian_vanish";
-    private static final List<TagKey<EntityType<?>>> FACTIONS = List.of(EntityTypeTags.RAIDERS, EntityTypeTags.ILLAGER,
-            EntityTypeTags.UNDEAD, EntityTypeTags.ZOMBIES, EntityTypeTags.SKELETONS, EntityTypeTags.ARTHROPOD);
-    private static final Set<EntityType<?>> PIGLINS = Set.of(EntityType.PIGLIN, EntityType.PIGLIN_BRUTE);
+    private static final String MIND_CONTROL = "mind_control";
     private static final Set<UUID> PHASING = ServerState.all(new HashSet<>());
     private static final Map<UUID, Long> DENSE_UNTIL = ServerState.map(new HashMap<>());
     private static final Map<UUID, Float> FALLING = ServerState.map(new HashMap<>());
     private static final Map<UUID, Long> CAMO_SEEN = ServerState.map(new HashMap<>());
     private static final Map<UUID, Long> CAMO_UNTIL = ServerState.map(new HashMap<>());
-    private static final Map<UUID, EntityType<?>> FORMS = ServerState.map(new HashMap<>());
-    private static final Map<UUID, Long> BLOWN = ServerState.map(new HashMap<>());
     private static final Map<UUID, Thrall> THRALLS = ServerState.map(new HashMap<>());
     private static boolean registered;
 
@@ -78,6 +71,28 @@ public final class MartianPower {
 
     public static void releaseThralls(ServerPlayer player) {
         THRALLS.values().removeIf(thrall -> thrall.owner().equals(player.getUUID()));
+    }
+
+    public static void clearStale(ServerPlayer player) {
+        endDense(player);
+        PHASING.remove(player.getUUID());
+        if (!isMartian(player)) {
+            unmodifier(player, NeoForgeMod.CREATIVE_FLIGHT, FLIGHT_ID);
+            CAMO_SEEN.remove(player.getUUID());
+            CAMO_UNTIL.remove(player.getUUID());
+        }
+    }
+
+    private static void endPhase(ServerPlayer player) {
+        PHASING.remove(player.getUUID());
+        KittyPower.endPhase(player);
+        settleFlight(player);
+    }
+
+    private static void settleFlight(ServerPlayer player) {
+        if (ModCompat.VILTRUMITE) {
+            ViltrumiteBridge.hover(player);
+        }
     }
 
     public static HeroPower create(Supplier<Item> syringe) {
@@ -95,23 +110,21 @@ public final class MartianPower {
                 releaseThralls(caster);
             });
         }
-        List<HeroPower.Ability> abilities = new ArrayList<>(List.of(
+        List<HeroPower.Ability> abilities = List.of(
                 HeroPower.Ability.of(DENSITY, "Density Shift", MartianPower::densityShift),
                 new HeroPower.Ability(VANISH, "Camouflage", MartianPower::vanish),
                 HeroPower.Ability.of("martian_vision", "Martian Vision", MartianPower::martianVision),
                 HeroToggles.WHEEL,
-                HeroPower.Ability.of("psychic_grip", "Psychic Grip", MartianPower::psychicGrip)
-        ));
-        if (ModCompat.MORPH) {
-            abilities.add(new HeroPower.Ability("shapeshift", "Shapeshift", MartianPower::shapeshift));
-        }
+                HeroPower.Ability.of("psychic_grip", "Psychic Grip", MartianPower::psychicGrip),
+                new HeroPower.Ability(MIND_CONTROL, "Mind Control", MartianPower::mindControl)
+        );
         return new HeroPower(
                 ID,
                 "Martian (J'onn J'onzz)",
                 syringe,
                 NewSerumConfig.MARTIAN,
                 List.of("agility"),
-                List.copyOf(abilities),
+                abilities,
                 HeroToggles.flying(),
                 new HeroPower.Hooks() {
                     @Override
@@ -130,9 +143,6 @@ public final class MartianPower {
                         if (player.tickCount % 5 == 0) {
                             tickThralls(player);
                         }
-                        if (player.tickCount % 10 == 0) {
-                            updateForm(player);
-                        }
                         if (player.isOnFire() && player.tickCount % 20 == 0) {
                             player.serverLevel().sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D,
                                     player.getZ(), 6, 0.3D, 0.6D, 0.3D, 0.02D);
@@ -149,12 +159,10 @@ public final class MartianPower {
                         }
                         endDense(player);
                         HeroPowers.data(player).removeState(InvisibleWomanPower.INVISIBLE_STATE);
-                        if (ModCompat.MORPH && MorphShapeshift.isMorphed(player)) {
-                            MorphShapeshift.demorph(player);
+                        if (MindLinkManager.isMartianLink(player.getUUID())) {
+                            MindLinkManager.end(player.server, player.getUUID(), "mind_link_end");
                         }
                         releaseThralls(player);
-                        FORMS.remove(player.getUUID());
-                        BLOWN.remove(player.getUUID());
                         CAMO_SEEN.remove(player.getUUID());
                         CAMO_UNTIL.remove(player.getUUID());
                     }
@@ -176,10 +184,6 @@ public final class MartianPower {
                     @Override
                     public void outgoingDamage(ServerPlayer player, LivingIncomingDamageEvent event) {
                         LivingEntity victim = event.getEntity();
-                        EntityType<?> form = FORMS.get(player.getUUID());
-                        if (form != null && sameFaction(form, victim)) {
-                            BLOWN.put(player.getUUID(), player.level().getGameTime() + NewSerumConfig.DISGUISE_BLOWN_TICKS.get());
-                        }
                         boolean melee = event.getSource().getDirectEntity() == player && !HeroAbilities.isAbilityDamage();
                         if (!melee) {
                             return;
@@ -224,6 +228,7 @@ public final class MartianPower {
         if (KittyPower.isPhasing(player)) {
             PHASING.add(player.getUUID());
         } else if (PHASING.remove(player.getUUID())) {
+            settleFlight(player);
             HeroAbilities.setCooldown(player, DENSITY, NewSerumConfig.MARTIAN_PHASE_COOLDOWN.get());
         }
     }
@@ -245,8 +250,7 @@ public final class MartianPower {
             return NewSerumConfig.DENSE_COOLDOWN.get();
         }
         if (KittyPower.isPhasing(player)) {
-            PHASING.remove(player.getUUID());
-            KittyPower.endPhase(player);
+            endPhase(player);
             return NewSerumConfig.MARTIAN_PHASE_COOLDOWN.get();
         }
         if (player.isOnFire()) {
@@ -380,8 +384,7 @@ public final class MartianPower {
             return NewSerumConfig.MARTIAN_VANISH_COOLDOWN.get();
         }
         if (KittyPower.isPhasing(player)) {
-            PHASING.remove(player.getUUID());
-            KittyPower.endPhase(player);
+            endPhase(player);
             HeroAbilities.setCooldown(player, DENSITY, NewSerumConfig.MARTIAN_PHASE_COOLDOWN.get());
         }
         if (player.isOnFire()) {
@@ -507,44 +510,6 @@ public final class MartianPower {
         }
     }
 
-    private static void updateForm(ServerPlayer player) {
-        if (!ModCompat.MORPH) {
-            return;
-        }
-        ResourceLocation id = MorphShapeshift.formId(player);
-        EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
-        if (type == null || type == EntityType.PLAYER) {
-            FORMS.remove(player.getUUID());
-        } else {
-            FORMS.put(player.getUUID(), type);
-        }
-    }
-
-    private static boolean sameFaction(EntityType<?> form, LivingEntity mob) {
-        EntityType<?> type = mob.getType();
-        if (type == form || PIGLINS.contains(form) && PIGLINS.contains(type)) {
-            return true;
-        }
-        for (TagKey<EntityType<?>> tag : FACTIONS) {
-            if (form.is(tag) && type.is(tag)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean disguised(ServerPlayer player, LivingEntity mob) {
-        EntityType<?> form = FORMS.get(player.getUUID());
-        if (form == null || !isMartian(player)) {
-            return false;
-        }
-        Long blown = BLOWN.get(player.getUUID());
-        if (blown != null && player.level().getGameTime() < blown) {
-            return false;
-        }
-        return sameFaction(form, mob);
-    }
-
     private static void onTarget(LivingChangeTargetEvent event) {
         LivingEntity target = event.getNewAboutToBeSetTarget();
         if (target == null) {
@@ -552,53 +517,46 @@ public final class MartianPower {
         }
         if (THRALLS.containsKey(event.getEntity().getUUID()) && target instanceof Player) {
             event.setCanceled(true);
-            return;
-        }
-        if (target instanceof ServerPlayer player && disguised(player, event.getEntity())) {
-            event.setCanceled(true);
         }
     }
 
-    private static void loseFaction(ServerPlayer player) {
-        EntityType<?> form = FORMS.get(player.getUUID());
-        if (form == null) {
-            return;
+    private static double mindControl(ServerPlayer player, int slot) {
+        if (MindLinkManager.isLinked(player.getUUID())) {
+            MindLinkManager.end(player.server, player.getUUID(), "mind_link_end");
+            return NewSerumConfig.MIND_CONTROL_COOLDOWN.get();
         }
-        for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48.0D),
-                mob -> mob.getTarget() == player && sameFaction(form, mob))) {
-            mob.setTarget(null);
-            mob.getNavigation().stop();
+        if (player.isOnFire()) {
+            player.displayClientMessage(Component.literal("§cYou can't focus while you're burning."), true);
+            return 0.0D;
         }
+        HeroAbilities.Beam beam = HeroAbilities.beam(player, player.getLookAngle(), NewSerumConfig.MIND_CONTROL_RANGE.get(), 1);
+        if (beam.targets().isEmpty() || !(beam.targets().get(0) instanceof Mob mob) || !HeroAbilities.canControl(mob)) {
+            player.displayClientMessage(Component.literal("§7Look at a creature to take over its mind."), true);
+            return 0.0D;
+        }
+        THRALLS.remove(mob.getUUID());
+        if (!MindLinkManager.possess(player, mob, NewSerumConfig.MIND_CONTROL_TICKS.get())) {
+            player.displayClientMessage(Component.literal("§7That mind is already taken."), true);
+            return 0.0D;
+        }
+        ServerLevel level = player.serverLevel();
+        Vec3 eye = player.getEyePosition();
+        Vec3 center = mob.getBoundingBox().getCenter();
+        if (HeroFx.beam(level, eye.add(player.getLookAngle()), center, "sonar_beam", tint(player, 0xE0000000))) {
+            HeroFx.vfx(level, mob.position(), "void_twist", tint(player, 0xD0000000), 1.0F);
+        } else {
+            HeroAbilities.particleLine(level, eye.add(player.getLookAngle()), center, SerumKit.glow(player, MIND_COLOR, 0.8F), 0.5D);
+            level.sendParticles(SerumKit.glow(player, MIND_COLOR, 1.2F), center.x, center.y, center.z, 30, 0.4D, 0.6D, 0.4D, 0.0D);
+        }
+        HeroFx.play(player, SoundEvents.EVOKER_PREPARE_WOLOLO, 0.6F, 1.4F);
+        HeroFx.play(mob, SoundEvents.ELDER_GUARDIAN_CURSE, 0.4F, 1.6F);
+        player.displayClientMessage(Component.literal("§aYou're in its head now. Right-click to let go."), true);
+        HeroAdvancements.award(player, "justice_league/martian/mind_control");
+        return 1.0D;
     }
 
-    private static double shapeshift(ServerPlayer player, int slot) {
-        if (MorphShapeshift.isMorphed(player)) {
-            MorphShapeshift.demorph(player);
-            FORMS.remove(player.getUUID());
-            HeroFx.play(player, SoundEvents.SLIME_SQUISH, 1.0F, 0.6F);
-            return NewSerumConfig.SHAPESHIFT_COOLDOWN.get();
-        }
-        HeroAbilities.Beam beam = HeroAbilities.beam(player, player.getLookAngle(), 16.0D, 1);
-        if (beam.targets().isEmpty() || beam.targets().get(0) instanceof Player
-                || !HeroAbilities.canControl(beam.targets().get(0))) {
-            player.displayClientMessage(Component.literal("§7Look at a creature to take its shape."), true);
-            return 0.0D;
-        }
-        LivingEntity target = beam.targets().get(0);
-        if (!MorphShapeshift.morph(player, target)) {
-            player.displayClientMessage(Component.literal("§7That shape won't hold."), true);
-            return 0.0D;
-        }
-        FORMS.put(player.getUUID(), target.getType());
-        BLOWN.remove(player.getUUID());
-        loseFaction(player);
-        player.displayClientMessage(Component.literal("§aTheir kind will think you're one of them. Just don't hit any."), true);
-        Vec3 center = player.getBoundingBox().getCenter();
-        if (!HeroFx.vfx(player.serverLevel(), player.position(), "void_twist", tint(player, 0xD0000000))) {
-            player.serverLevel().sendParticles(SerumKit.glow(player, MIND_COLOR, 1.2F), center.x, center.y, center.z, 30, 0.4D, 0.8D, 0.4D, 0.0D);
-        }
-        HeroFx.play(player, SoundEvents.SLIME_SQUISH, 1.0F, 0.8F);
-        HeroAdvancements.award(player, "justice_league/martian/shapeshifter");
-        return NewSerumConfig.SHAPESHIFT_COOLDOWN.get();
+    public static void endMindControl(ServerPlayer player, boolean lost) {
+        HeroAbilities.setCooldown(player, MIND_CONTROL, NewSerumConfig.MIND_CONTROL_COOLDOWN.get());
+        player.displayClientMessage(Component.literal(lost ? "§cThe link snaps." : "§7You let go of its mind."), true);
     }
 }

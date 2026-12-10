@@ -32,14 +32,20 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public final class ViltrumiteCompat {
     private static final Set<String> SQUAD = Set.of("Lucan", "Vidor", "Thula");
     private static final Set<UUID> BORROWED = ServerState.all(new HashSet<>());
+    private static final Map<UUID, Vec3> CRUISE_FROM = ServerState.map(new HashMap<>());
+    private static final Map<UUID, Integer> CRUISE_STUCK = ServerState.map(new HashMap<>());
+    private static final int STUCK_TICKS = 20;
     private static final long ACTIVE_WINDOW_MILLIS = 2000L;
     private static final String SCALED_TAG = "integrated_superheroes_viltrumite_scaled";
     private static final float SUBSONIC_THROTTLE = 0.59F;
@@ -55,6 +61,7 @@ public final class ViltrumiteCompat {
         NeoForge.EVENT_BUS.addListener(ViltrumiteCompat::onLogout);
         NeoForge.EVENT_BUS.addListener(ViltrumiteCompat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ViltrumiteCompat::onAnyPlayerTick);
+        NeoForge.EVENT_BUS.addListener(ViltrumiteCompat::onFlightTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingIncomingDamageEvent.class, ViltrumiteCompat::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(ViltrumiteCompat::onDeath);
         ViltrumiteGuards.register();
@@ -148,9 +155,53 @@ public final class ViltrumiteCompat {
         if (event.getEntity() instanceof ServerPlayer player && !ViltrumiteBridge.isNpc(player) && MarvelBalanceConfig.VILTRUMITE_SYRINGE_ONLY.get()) {
             ViltrumiteBridge.markChosen(player);
         }
+        if (event.getEntity() instanceof ServerPlayer player && !ViltrumiteBridge.isNpc(player)) {
+            ViltrumiteBridge.hover(player);
+            if (strayFlight(player)) {
+                ViltrumiteBridge.stopFlight(player);
+            }
+        }
+    }
+
+    private static boolean strayFlight(ServerPlayer player) {
+        return ViltrumiteBridge.inFlight(player) && !ViltrumiteBridge.isViltrumite(player) && !heroFlight(player)
+                && !player.isCreative() && !player.isSpectator();
+    }
+
+    private static void onFlightTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || ViltrumiteBridge.isNpc(player)) {
+            return;
+        }
+        UUID id = player.getUUID();
+        if (!ViltrumiteBridge.inFlight(player)) {
+            CRUISE_FROM.remove(id);
+            CRUISE_STUCK.remove(id);
+            return;
+        }
+        if (player.tickCount % 10 == 0 && strayFlight(player)) {
+            ViltrumiteBridge.stopFlight(player);
+            CRUISE_FROM.remove(id);
+            CRUISE_STUCK.remove(id);
+            return;
+        }
+        Vec3 from = CRUISE_FROM.put(id, player.position());
+        if (!ViltrumiteBridge.cruising(player) || player.isPassenger() || player.getTags().contains(ViltrumiteGuards.GRAB_TAG)
+                || ViltrumiteBridge.cruiseSpeed(player) < 0.5F || from == null || from.distanceToSqr(player.position()) > 0.01D) {
+            CRUISE_STUCK.remove(id);
+            return;
+        }
+        int stuck = CRUISE_STUCK.merge(id, 1, Integer::sum);
+        if (stuck >= STUCK_TICKS) {
+            CRUISE_STUCK.remove(id);
+            ViltrumiteBridge.hover(player);
+        }
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CRUISE_FROM.remove(player.getUUID());
+            CRUISE_STUCK.remove(player.getUUID());
+        }
         if (event.getEntity() instanceof ServerPlayer player && BORROWED.remove(player.getUUID())) {
             ViltrumiteBridge.revoke(player);
         }

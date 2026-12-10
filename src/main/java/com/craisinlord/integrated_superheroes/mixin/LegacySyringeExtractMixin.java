@@ -26,6 +26,11 @@ public abstract class LegacySyringeExtractMixin {
         if (hero != null) {
             HeroPowers.extract(player, hero);
             ci.cancel();
+            return;
+        }
+        if ("spider_powers_peter_parker".equals(HeroPowers.data(player).getPrimaryPower())) {
+            HeroPowers.data(player).removeActivePowers("kick");
+            HeroPowers.data(player).removeAvailablePowers("kick");
         }
     }
 }

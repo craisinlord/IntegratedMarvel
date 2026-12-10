@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:generic_kill",
+    { "id": "boogaloo_core:infinity_corndog", "required": false }
+  ]
+}

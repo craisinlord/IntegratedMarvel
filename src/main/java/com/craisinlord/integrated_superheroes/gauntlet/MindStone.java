@@ -105,8 +105,8 @@ public final class MindStone {
         ServerPlayer player = cast.player();
         ServerLevel level = cast.level();
         LivingEntity aimed = GauntletAim.living(player, 48.0D);
-        double entityRange = cast.infinity() ? 96.0D : 48.0D;
-        int oreRange = cast.infinity() ? 32 : 16;
+        double entityRange = cast.extent(48.0D, 96.0D);
+        int oreRange = cast.extent(16, 32);
         List<Integer> entities = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(entityRange),
                 entity -> entity != player && entity.isAlive()).stream().map(Entity::getId).limit(512).toList();
         BlockPos origin = player.blockPosition();
@@ -114,7 +114,7 @@ public final class MindStone {
         findOres(level, origin, oreRange, ores);
         ores.sort(Comparator.comparingDouble(pos -> pos.distSqr(origin)));
         List<Long> packed = ores.stream().limit(768).map(BlockPos::asLong).toList();
-        int duration = cast.infinity() ? 600 : 300;
+        int duration = cast.extent(300, 600);
         PacketDistributor.sendToPlayer(player, new MindSightPayload(entities, packed, duration));
         GauntletFx.cast(player, cast.ability().stone(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4F);
         if (aimed != null) {
@@ -129,9 +129,10 @@ public final class MindStone {
     public static void frenzy(GauntletCast cast) {
         ServerPlayer player = cast.player();
         ServerLevel level = cast.level();
-        double radius = cast.infinity() ? 64.0D : 32.0D;
+        double radius = cast.extent(32.0D, 64.0D);
         Mode mode = cast.crouching() ? Mode.PACIFY : Mode.FRENZY;
-        long duration = (mode == Mode.PACIFY ? 600L : 300L) * (cast.infinity() ? 2L : 1L);
+        long base = mode == Mode.PACIFY ? 600L : 300L;
+        long duration = cast.extent(base, base * 2L);
         long expiry = player.server.overworld().getGameTime() + duration;
         int affected = 0;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius), Entity::isAlive)) {

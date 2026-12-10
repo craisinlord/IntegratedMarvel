@@ -53,6 +53,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
@@ -120,6 +123,7 @@ public class WitherstormEntity extends Monster implements GeoEntity, MultipartEn
     private static final String[] STAGE_ONE_ATTACKS = {SKULL_BARRAGE, DEVOURING_LUNGE, SHOCKWAVE_ROAR};
 
     private static final float SHIELDED_SHARE = 0.1F;
+    public static final TagKey<DamageType> HURTS_WITHERSTORM = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("integrated_superheroes", "hurts_witherstorm"));
     private static final float HEAD_STUN_SHARE = 0.02F;
     private static final float LATE_HEAD_STUN_SHARE = 0.035F;
     private static final List<Double> DEFAULT_STAGE_DAMAGE = List.of(1.0D, 1.5D, 2.25D, 3.0D, 4.0D);
@@ -476,6 +480,7 @@ public class WitherstormEntity extends Monster implements GeoEntity, MultipartEn
         if (attacker == this) return true;
         if (attacker instanceof PartEntity<?> piece && piece.getParent() == this) return true;
         if (attacker == null && source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+        if (!source.is(HURTS_WITHERSTORM)) return true;
         return source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FALL)
                 || source.is(DamageTypes.DROWN) || source.is(DamageTypes.WITHER);
     }

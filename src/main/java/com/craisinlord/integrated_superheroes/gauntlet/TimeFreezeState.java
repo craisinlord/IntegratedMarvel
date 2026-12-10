@@ -43,6 +43,8 @@ public final class TimeFreezeState {
         Set<UUID> owners = level.isClientSide ? clientOwners : TimeFreezeManager.owners(level.dimension());
         if (owners.isEmpty() || owners.contains(entity.getUUID())) return false;
         if (immune(entity)) return false;
+        if (com.craisinlord.integrated_superheroes.compat.ModCompat.THEMATIC
+                && com.craisinlord.integrated_superheroes.compat.thematic.BossKit.frozenImmune(entity)) return false;
         if (!level.isClientSide && entity instanceof Player) return false;
         if (entity instanceof LivingEntity living && living.isDeadOrDying()) return false;
         if (entity.isVehicle()) {

@@ -1,0 +1,64 @@
+{
+  "spawn_egg": {
+    "colors": [
+      "#2E5A2E",
+      "#9AA0A6"
+    ]
+  },
+  "type": "thematic:mob",
+  "size": [
+    0.6,
+    1.95
+  ],
+  "scale": 1.15,
+  "spawn_group": "monster",
+  "track_range": 10,
+  "boss": true,
+  "attributes": {
+    "minecraft:generic.max_health": 3000.0,
+    "minecraft:generic.armor": 30.0,
+    "minecraft:generic.armor_toughness": 12.0,
+    "minecraft:generic.knockback_resistance": 1.0,
+    "minecraft:generic.movement_speed": 0.3,
+    "minecraft:generic.follow_range": 64.0,
+    "minecraft:generic.attack_damage": 24.0
+  },
+  "render": {
+    "kind": "worn_suit",
+    "model": "thematic:dr_doom"
+  },
+  "suit": {
+    "id": "villain_doom",
+    "iv": 3
+  },
+  "persistent": true,
+  "morale": {
+    "break_chance": 0
+  },
+  "brain": {
+    "idle": [
+      {
+        "id": "thematic:random_walk",
+        "radius": 10,
+        "height": 4
+      }
+    ],
+    "fight": [
+      {
+        "id": "thematic:hover_flight",
+        "ascend_trigger_height": 2,
+        "ascend_trigger_distance": 7,
+        "hover_height": 3,
+        "hover_max": 240,
+        "landing_cooldown": 80,
+        "land_below_health": 0.08,
+        "thump_damage": 12
+      },
+      {
+        "id": "thematic:strafe_target",
+        "distance": 6
+      }
+    ]
+  },
+  "fire_immune": true
+}

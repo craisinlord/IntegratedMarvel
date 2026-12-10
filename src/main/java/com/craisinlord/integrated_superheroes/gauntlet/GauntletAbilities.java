@@ -20,35 +20,35 @@ public final class GauntletAbilities {
 
     static {
         stone("power",
-                tap("overcharge", 1, 400, PowerStone::overcharge).ownCooldown(),
-                charge("annihilationBeam", 3, 100, cast -> GauntletAbilityController.beginBeamCharge(cast, GauntletAbilityController.BeamKind.POWER)).crouch(),
-                tap("moonToss", 2, 600, PowerStone::moonToss));
+                tap("overcharge", 1, 400, PowerStone::overcharge).ownCooldown().needs(1),
+                charge("annihilationBeam", 3, 100, cast -> GauntletAbilityController.beginBeamCharge(cast, GauntletAbilityController.BeamKind.POWER)).crouch().needs(2),
+                tap("moonToss", 2, 600, PowerStone::moonToss).needs(4));
         stone("space",
-                tap("spaceFold", 4, 100, SpaceStone::fold).crouch().ownCooldown(),
-                tap("dimensionalRift", 6, 0, SpaceStone::rift).crouch(),
-                tap("singularity", 5, 600, SpaceStone::singularity),
-                tap("banish", 18, 400, SpaceStone::banish).crouch());
+                tap("spaceFold", 4, 100, SpaceStone::fold).crouch().ownCooldown().needs(1),
+                tap("dimensionalRift", 6, 0, SpaceStone::rift).crouch().needs(2),
+                tap("singularity", 5, 600, SpaceStone::singularity).needs(4),
+                tap("banish", 18, 400, SpaceStone::banish).crouch().needs(3));
         stone("reality",
-                tap("transmute", 8, 20, RealityStone::transmute).crouch().scroll(Scroll.ANY, RealityStone::transmuteRadius),
-                tap("gravityField", 9, 200, RealityStone::gravityField).crouch(),
-                tap("sizeShift", 7, 0, RealityStone::sizeShiftActivate).crouch().scroll(Scroll.ANY, RealityStone::sizeShift),
-                tap("realityClipboard", -8, 0, RealityClipboard::activate).crouch().scroll(Scroll.ANY, RealityClipboard::scroll));
+                tap("transmute", 8, 20, RealityStone::transmute).crouch().scroll(Scroll.ANY, RealityStone::transmuteRadius).needs(2),
+                tap("gravityField", 9, 200, RealityStone::gravityField).crouch().needs(4),
+                tap("sizeShift", 7, 0, RealityStone::sizeShiftActivate).crouch().scroll(Scroll.ANY, RealityStone::sizeShift).needs(1),
+                tap("realityClipboard", -8, 0, RealityClipboard::activate).crouch().scroll(Scroll.ANY, RealityClipboard::scroll).needs(3));
         stone("soul",
-                tap("soulExchange", 11, 100, SoulStone::exchange).crouch(),
-                tap("soulSever", 12, 240, SoulStone::sever),
-                tap("reapRestore", 10, 200, SoulStone::reapRestore).crouch().ownCooldown(),
-                tap("soulSight", 1011, 200, MindStone::sight));
+                tap("soulExchange", 11, 100, SoulStone::exchange).crouch().needs(2),
+                tap("soulSever", 12, 240, SoulStone::sever).needs(3),
+                tap("reapRestore", 10, 200, SoulStone::reapRestore).crouch().ownCooldown().needs(4),
+                tap("soulSight", 1011, 200, MindStone::sight).needs(1));
         stone("time",
-                hold("chronostasis", 20, 0, TimeStone::chronostasis),
-                tap("temporalDilation", 13, 100, TimeStone::age).crouch().scroll(Scroll.ENTITY, TimeStone::dilate),
-                tap("timeField", -13, 600, TimeStone::timeField).crouch().scroll(Scroll.ANY, TimeStone::fieldRate),
-                tap("timeSurge", -20, 600, TimeStone::surge),
-                tap("rewind", 1013, 900, TimeStone::rewind).crouch());
+                hold("chronostasis", 20, 0, TimeStone::chronostasis).needs(5),
+                tap("temporalDilation", 13, 100, TimeStone::age).crouch().scroll(Scroll.ENTITY, TimeStone::dilate).needs(1),
+                tap("timeField", -13, 600, TimeStone::timeField).crouch().scroll(Scroll.ANY, TimeStone::fieldRate).needs(3),
+                tap("timeSurge", -20, 600, TimeStone::surge).needs(4),
+                tap("rewind", 1013, 900, TimeStone::rewind).crouch().needs(3));
         stone("mind",
-                tap("command", 15, 300, MindStone::command),
-                charge("mindBeam", 14, 100, cast -> GauntletAbilityController.beginBeamCharge(cast, GauntletAbilityController.BeamKind.MIND)),
-                tap("frenzy", -15, 400, MindStone::frenzy).crouch(),
-                tap("mindLink", -14, 400, MindLinkManager::activate).ownCooldown());
+                tap("command", 15, 300, MindStone::command).needs(1),
+                charge("mindBeam", 14, 100, cast -> GauntletAbilityController.beginBeamCharge(cast, GauntletAbilityController.BeamKind.MIND)).needs(2),
+                tap("frenzy", -15, 400, MindStone::frenzy).crouch().needs(4),
+                tap("mindLink", -14, 400, MindLinkManager::activate).ownCooldown().needs(3));
         stone("snap",
                 charge("infinityBeam", 19, 200, cast -> GauntletAbilityController.beginBeamCharge(cast, GauntletAbilityController.BeamKind.INFINITY)),
                 tap("lifeHalvingSnap", 16, 1200, SnapStone::halve),
@@ -80,10 +80,24 @@ public final class GauntletAbilities {
 
     public static boolean unlocked(ItemStack gauntlet, String stone) {
         if (gauntlet.isEmpty()) return false;
-        if (stone.equals("snap")) {
-            return InfinityGauntletStones.isFullGauntlet(gauntlet) && InfinityGauntletStones.hasAllStones(gauntlet);
-        }
+        if (stone.equals("snap")) return InfinityGauntletStones.hasAllStones(gauntlet);
         return InfinityGauntletStones.hasStone(gauntlet, stone);
+    }
+
+    public static boolean available(ItemStack gauntlet, GauntletAbility ability) {
+        return ability != null && ability.enabled() && unlocked(gauntlet, ability.stone())
+                && InfinityGauntletStones.installedStoneKeys(gauntlet).size() >= ability.requiredStones();
+    }
+
+    public static boolean hasAvailable(ItemStack gauntlet, String stone) {
+        return firstAvailable(gauntlet, stone) >= 0;
+    }
+
+    public static int firstAvailable(ItemStack gauntlet, String stone) {
+        for (GauntletAbility ability : forStone(stone)) {
+            if (available(gauntlet, ability)) return ability.index();
+        }
+        return -1;
     }
 
     public static GauntletAbility selected(ItemStack gauntlet) {
@@ -91,7 +105,9 @@ public final class GauntletAbilities {
         String stone = InfinityGauntletStones.selectedStone(gauntlet);
         if (!unlocked(gauntlet, stone)) return null;
         GauntletAbility ability = get(stone, InfinityGauntletStones.selectedAbility(gauntlet, stone));
-        return ability != null && ability.enabled() ? ability : null;
+        if (available(gauntlet, ability)) return ability;
+        int fallback = firstAvailable(gauntlet, stone);
+        return fallback < 0 ? null : get(stone, fallback);
     }
 
     public static boolean isSelected(ItemStack gauntlet, String stone, String id) {
@@ -100,8 +116,7 @@ public final class GauntletAbilities {
     }
 
     public static boolean infinity(ItemStack gauntlet) {
-        return GauntletConfig.infinityTierEnabled() && InfinityGauntletStones.isFullGauntlet(gauntlet)
-                && InfinityGauntletStones.hasAllStones(gauntlet);
+        return GauntletConfig.infinityTierEnabled() && InfinityGauntletStones.hasAllStones(gauntlet);
     }
 
     public static String numeral(int index) {

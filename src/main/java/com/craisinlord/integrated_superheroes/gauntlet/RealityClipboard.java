@@ -117,7 +117,7 @@ public final class RealityClipboard {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        if (state.is(GauntletGrief.UNCOPYABLE)) {
+        if (GauntletGrief.uncopyable(state)) {
             cast.message("reality_uncopyable");
             return;
         }
@@ -136,7 +136,7 @@ public final class RealityClipboard {
         BlockPos max = BlockPos.max(first, second);
         Vec3i size = new Vec3i(max.getX() - min.getX() + 1, max.getY() - min.getY() + 1, max.getZ() - min.getZ() + 1);
         long volume = (long) size.getX() * size.getY() * size.getZ();
-        int limit = GauntletConfig.REALITY_MAX_REGION_VOLUME.get() * (cast.infinity() ? 2 : 1);
+        int limit = cast.extent(GauntletConfig.REALITY_MAX_REGION_VOLUME.get(), GauntletConfig.REALITY_MAX_REGION_VOLUME.get() * 2);
         if (volume > limit) {
             cast.message("reality_region_too_large", volume, limit);
             return;
@@ -145,7 +145,7 @@ public final class RealityClipboard {
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             if (!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
-            if (state.isAir() || state.is(GauntletGrief.UNCOPYABLE)) continue;
+            if (state.isAir() || GauntletGrief.uncopyable(state)) continue;
             pieces.add(new Piece(pos.subtract(min), state));
         }
         if (pieces.isEmpty()) {
@@ -213,7 +213,7 @@ public final class RealityClipboard {
                 .onComplete(job -> finishPaste(level, job, owner, edits, placed, !free));
         GauntletFx.cast(player, "reality", SoundEvents.ILLUSIONER_CAST_SPELL, 0.8F);
         cast.message("reality_region_pasting", edits.size());
-        cast.cooldown(Math.max(cast.ability().cooldownTicks(false), Math.max(20, edits.size() / 50)));
+        cast.cooldown(Math.max(cast.ability().baseCooldown(), Math.max(20, edits.size() / 50)));
     }
 
     /** Takes the bill from the player, or tells them what's missing. Always true for a free bill. */

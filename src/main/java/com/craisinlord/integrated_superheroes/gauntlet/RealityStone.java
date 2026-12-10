@@ -69,7 +69,7 @@ public final class RealityStone {
     }
 
     public static void transmuteRadius(GauntletCast cast, double delta) {
-        int max = cast.infinity() ? 16 : 8;
+        int max = cast.extent(8, 16);
         int next = Math.clamp(radius(cast.player().getUUID()) + (int) delta, 0, max);
         RADII.put(cast.player().getUUID(), next);
         cast.message("reality_radius", next);
@@ -229,7 +229,7 @@ public final class RealityStone {
         }
         Vec3 center = GauntletAim.point(player, 64.0D);
         double radius = 8.0D * cast.power();
-        int duration = cast.infinity() ? 600 : 300;
+        int duration = cast.extent(300, 600);
         int affected = 0;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
                 entity -> entity != player && entity.isAlive() && entity.distanceToSqr(center) <= radius * radius

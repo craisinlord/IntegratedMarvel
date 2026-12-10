@@ -56,8 +56,9 @@ public final class NewSerumConfig {
     public static ModConfigSpec.DoubleValue PSYCHIC_GRIP_RANGE;
     public static ModConfigSpec.IntValue PSYCHIC_GRIP_TICKS;
     public static ModConfigSpec.DoubleValue PSYCHIC_GRIP_COOLDOWN;
-    public static ModConfigSpec.IntValue DISGUISE_BLOWN_TICKS;
-    public static ModConfigSpec.DoubleValue SHAPESHIFT_COOLDOWN;
+    public static ModConfigSpec.DoubleValue MIND_CONTROL_RANGE;
+    public static ModConfigSpec.IntValue MIND_CONTROL_TICKS;
+    public static ModConfigSpec.DoubleValue MIND_CONTROL_COOLDOWN;
     public static ModConfigSpec.DoubleValue MARTIAN_FIRE_MULTIPLIER;
 
     public static MarvelBalanceConfig.HeroStats SHAZAM;
@@ -248,9 +249,10 @@ public final class NewSerumConfig {
         PSYCHIC_GRIP_TICKS = builder.comment("How long a gripped creature fights for you.")
                 .defineInRange("psychicGripTicks", 200, 20, 2400);
         PSYCHIC_GRIP_COOLDOWN = builder.defineInRange("psychicGripCooldownSeconds", 20.0D, 0.0D, 600.0D);
-        SHAPESHIFT_COOLDOWN = builder.defineInRange("shapeshiftCooldownSeconds", 3.0D, 0.0D, 600.0D);
-        DISGUISE_BLOWN_TICKS = builder.comment("After you hurt a creature of your shapeshifted form's kind, they see through the disguise for this long.")
-                .defineInRange("disguiseBlownTicks", 200, 0, 12000);
+        MIND_CONTROL_RANGE = builder.defineInRange("mindControlRange", 24.0D, 2.0D, 64.0D);
+        MIND_CONTROL_TICKS = builder.comment("How long you can drive a creature's body. Taking damage or catching fire ends it early.")
+                .defineInRange("mindControlTicks", 160, 20, 2400);
+        MIND_CONTROL_COOLDOWN = builder.defineInRange("mindControlCooldownSeconds", 60.0D, 0.0D, 600.0D);
         MARTIAN_FIRE_MULTIPLIER = builder.comment("Fire damage taken is multiplied by this.")
                 .defineInRange("fireDamageMultiplier", 2.0D, 1.0D, 100.0D);
         builder.pop();

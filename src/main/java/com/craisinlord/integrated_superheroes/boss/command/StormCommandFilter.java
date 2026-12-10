@@ -20,6 +20,9 @@ public final class StormCommandFilter {
 
     @Nullable
     public static Component blocked(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source, String command) {
+        if (command.strip().length() > StormCommandEditPayload.PLAYER_COMMAND_LENGTH) {
+            return Component.translatable("message.integrated_superheroes.storm_command_block.too_long", StormCommandEditPayload.PLAYER_COMMAND_LENGTH);
+        }
         String text = command.toLowerCase(Locale.ROOT);
         for (String fragment : StormCommandBlockConfig.blockedText()) {
             if (text.contains(fragment)) {

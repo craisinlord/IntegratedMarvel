@@ -74,7 +74,6 @@ public final class SerumLooks {
     );
 
     private static final String MARVEL_LEGACY = "marvellegacy";
-    private static final String[] PIECES = {"chestplate", "helmet", "leggings", "boots"};
     private static final Map<String, List<Look>> CACHE = new ConcurrentHashMap<>();
 
     private SerumLooks() {
@@ -152,18 +151,6 @@ public final class SerumLooks {
 
     public static Set<Item> costumeItems() {
         Set<Item> items = new HashSet<>();
-        MARVEL_SETS.values().forEach(sets -> sets.forEach(set -> {
-            for (String slot : PIECES) {
-                Item item = piece(set, slot);
-                if (item != null) {
-                    items.add(item);
-                }
-            }
-            Item sleeveless = piece(set + "_sleeveless", "chestplate");
-            if (sleeveless != null) {
-                items.add(sleeveless);
-            }
-        }));
         BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, IntegratedSuperheroes.id("thematic_costume")))
                 .ifPresent(tag -> tag.forEach(holder -> items.add(holder.value())));
         return items;

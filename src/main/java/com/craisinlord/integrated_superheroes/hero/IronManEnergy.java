@@ -110,6 +110,12 @@ public final class IronManEnergy {
         capacity(builder, "iron_man_mark_39", 7_350_000);
         capacity(builder, "iron_man_mark_42", 8_600_000);
         capacity(builder, "iron_man_mark_43", 10_000_000);
+        capacity(builder, "royal_assailant_iron_man", 14_000_000);
+        capacity(builder, "royal_guardian_iron_man", 16_000_000);
+        capacity(builder, "nightmare_iron_man", 8_600_000);
+        capacity(builder, "blood_crystal_iron_man", 540_000);
+        capacity(builder, "primordial_iron_man", 4_000_000);
+        capacity(builder, "tigers_eye_iron_man", 850_000);
         capacity(builder, "war_machine_mark_1", 540_000);
         capacity(builder, "war_machine_mark_2", 1_840_000);
         capacity(builder, "iron_patriot", 1_840_000);

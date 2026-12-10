@@ -53,8 +53,29 @@ public final class HeroPowers {
         return HEROES.get(data(player).getPrimaryPower());
     }
 
+    private static boolean pruneSpiderKick(PlayerData data) {
+        boolean spider = "spider_powers_peter_parker".equals(data.getPrimaryPower());
+        long active = data.getActivePowers().stream().filter(p -> p != null && "kick".equals(p.getName())).count();
+        long available = data.getAvailablePowers().stream().filter(p -> p != null && "kick".equals(p.getName())).count();
+        if (spider ? active + available <= 1 : active + available == 0) {
+            return false;
+        }
+        data.removeActivePowers("kick");
+        data.removeAvailablePowers("kick");
+        if (spider) {
+            Power kick = ActivePowerList.activePowerList.get("kick");
+            if (kick != null) {
+                data.addActivePowers(kick);
+            }
+        }
+        return true;
+    }
+
     public static void pruneStale(ServerPlayer player) {
         PlayerData data = data(player);
+        if (pruneSpiderKick(data)) {
+            PlayerData.sync(player);
+        }
         HeroPower hero = activeHero(player);
         java.util.Set<String> keep = new java.util.HashSet<>();
         if (hero != null) {

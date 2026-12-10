@@ -51,6 +51,7 @@ public final class SuitStates {
         long irradiatedImmuneUntil;
         int protonTicks;
         float protonDamage;
+        SuitNukeLaunch.Countdown nuke;
     }
 
     static final class Thrown {
@@ -70,7 +71,8 @@ public final class SuitStates {
 
     static boolean isMidAbility(LivingEntity player, String ability) {
         State state = STATES.get(player.getUUID());
-        return state != null && SuitAbilities.HEAVY_THROW.equals(ability) && state.carried != null;
+        return state != null && (SuitAbilities.HEAVY_THROW.equals(ability) && state.carried != null
+                || SuitAbilities.NUCLEAR_MISSILE.equals(ability) && state.nuke != null);
     }
 
     static void noFall(LivingEntity player) {
@@ -113,6 +115,7 @@ public final class SuitStates {
         }
         tickCarry(player, state, now);
         tickThrown(player, state);
+        SuitNukeLaunch.tick(player, state);
         if (state.protonTicks > 0) {
             SuitCombatAbilities.protonPulse(player, state.protonTicks, state.protonDamage);
             state.protonTicks--;

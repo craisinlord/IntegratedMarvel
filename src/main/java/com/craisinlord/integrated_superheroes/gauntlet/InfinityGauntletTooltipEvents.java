@@ -26,6 +26,12 @@ public final class InfinityGauntletTooltipEvents {
                     .withStyle(Style.EMPTY.withColor(0xBBBBBB)));
             tooltip.add(Component.translatable("tooltip.integrated_superheroes.gauntlet.use")
                     .withStyle(Style.EMPTY.withColor(0xBBBBBB)));
+            if (!InfinityGauntletStones.installedStoneKeys(stack).isEmpty()) {
+                tooltip.add(Component.translatable("tooltip.integrated_superheroes.gauntlet.pry",
+                                Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage(),
+                                GauntletKeyMappings.ABILITY_INFO.getTranslatedKeyMessage())
+                        .withStyle(Style.EMPTY.withColor(0xBBBBBB)));
+            }
             if (GauntletAbilities.infinity(stack)) {
                 tooltip.add(Component.translatable("tooltip.integrated_superheroes.gauntlet.infinity_tier")
                         .withStyle(Style.EMPTY.withColor(0xFFD700).withBold(true)));
@@ -47,6 +53,10 @@ public final class InfinityGauntletTooltipEvents {
                         .append(Component.literal(" — ").withStyle(Style.EMPTY.withColor(0x888888)))
                         .append(Component.translatable("tooltip.integrated_superheroes.gauntlet.description." + ability.translationSuffix())
                                 .withStyle(Style.EMPTY.withColor(0xBBBBBB)));
+                if (ability.requiredStones() > 1) {
+                    line = line.copy().append(Component.translatable("tooltip.integrated_superheroes.gauntlet.needs_stones",
+                            ability.requiredStones()).withStyle(Style.EMPTY.withColor(0xB8A0E0)));
+                }
                 tooltip.add(line);
             }
         });

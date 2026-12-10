@@ -112,7 +112,7 @@ public final class ThematicVillains {
             this.mob = mob;
             this.type = type;
             this.bar = new ServerBossEvent(mob.getDisplayName(), color(type), BossEvent.BossBarOverlay.NOTCHED_10);
-            this.bar.setDarkenScreen(ULTRON.equals(type));
+            this.bar.setDarkenScreen(ULTRON.equals(type) || DoomBoss.isDoomType(type) || VaderBoss.isVaderType(type));
         }
     }
 
@@ -127,6 +127,8 @@ public final class ThematicVillains {
         NeoForge.EVENT_BUS.addListener(ThematicVillains::onServerStopped);
         NeoForge.EVENT_BUS.addListener(ThematicRaidCommand::onRegister);
         NeoForge.EVENT_BUS.addListener(ThematicRock::onRightClickBlock);
+        DoomBoss.register();
+        VaderBoss.register();
     }
 
     private static boolean on() {
@@ -138,15 +140,17 @@ public final class ThematicVillains {
     }
 
     private static boolean living(String type) {
-        return ULTRON.equals(type) || BLACK_ADAM.equals(type) || REVERSE_FLASH.equals(type) || JOKER.equals(type);
+        return ULTRON.equals(type) || BLACK_ADAM.equals(type) || REVERSE_FLASH.equals(type) || JOKER.equals(type)
+                || DoomBoss.isDoomType(type) && DoomBoss.on() || VaderBoss.isVaderType(type) && VaderBoss.on();
     }
 
     private static BossEvent.BossBarColor color(String type) {
-        return BLACK_ADAM.equals(type) ? BossEvent.BossBarColor.YELLOW : JOKER.equals(type) ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED;
+        return DoomBoss.isDoomType(type) ? BossEvent.BossBarColor.GREEN : BLACK_ADAM.equals(type) ? BossEvent.BossBarColor.YELLOW
+                : JOKER.equals(type) ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED;
     }
 
     private static String key(String type) {
-        return ULTRON.equals(type) ? "ultron" : BLACK_ADAM.equals(type) ? "black_adam" : JOKER.equals(type) ? "joker" : "reverse_flash";
+        return DoomBoss.isDoomType(type) ? "doom" : VaderBoss.isVaderType(type) ? "vader" : ULTRON.equals(type) ? "ultron" : BLACK_ADAM.equals(type) ? "black_adam" : JOKER.equals(type) ? "joker" : "reverse_flash";
     }
 
     private static CompoundTag data(Entity entity) {
@@ -181,10 +185,29 @@ public final class ThematicVillains {
         if (tracked != null) {
             tracked.bar.removeAllPlayers();
         }
-        if (!(event.getLevel() instanceof ServerLevel level) || !ULTRON.equals(typeId(entity))) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         Entity.RemovalReason reason = entity.getRemovalReason();
+        if (DoomBoss.isDoom(entity)) {
+            if (reason != null && reason.shouldDestroy() && entity instanceof Mob mob && !mob.isDeadOrDying()) {
+                DoomBoss.onRemoved(level, mob);
+            } else {
+                DoomBoss.forget(entity);
+            }
+            return;
+        }
+        if (VaderBoss.isVader(entity)) {
+            if (reason != null && reason.shouldDestroy() && entity instanceof Mob mob && !mob.isDeadOrDying()) {
+                VaderBoss.onRemoved(level, mob);
+            } else {
+                VaderBoss.forget(entity);
+            }
+            return;
+        }
+        if (!ULTRON.equals(typeId(entity))) {
+            return;
+        }
         if (reason == null || !reason.shouldDestroy()) {
             return;
         }
@@ -201,8 +224,19 @@ public final class ThematicVillains {
         if (!on() || event.getEntity().level().isClientSide()) {
             return;
         }
+        if (DoomBoss.on() && DoomBoss.onCopyDamage(event)) {
+            return;
+        }
         Tracked tracked = TRACKED.get(event.getEntity());
         if (tracked == null) {
+            return;
+        }
+        if (DoomBoss.isDoomType(tracked.type)) {
+            DoomBoss.onDamage(event, tracked.mob);
+            return;
+        }
+        if (VaderBoss.isVaderType(tracked.type)) {
+            VaderBoss.onDamage(event, tracked.mob);
             return;
         }
         long now = event.getEntity().level().getGameTime();
@@ -238,6 +272,12 @@ public final class ThematicVillains {
         }
         LivingEntity entity = event.getEntity();
         String type = typeId(entity);
+        if (DoomBoss.on()) {
+            DoomBoss.onDeath(event, level);
+        }
+        if (VaderBoss.on()) {
+            VaderBoss.onDeath(event, level);
+        }
         if (ULTRON.equals(type)) {
             CompoundTag data = data(entity);
             ItemStack stone = takeStone(level, data);
@@ -276,6 +316,12 @@ public final class ThematicVillains {
         }
         if (!on()) {
             return;
+        }
+        if (DoomBoss.on()) {
+            DoomBoss.onDrops(event, level);
+        }
+        if (VaderBoss.on()) {
+            VaderBoss.onDrops(event, level);
         }
         ItemStack drop = ItemStack.EMPTY;
         if (ULTRON.equals(type)) {
@@ -365,6 +411,8 @@ public final class ThematicVillains {
                 tickVillain(level, tracked, now);
             }
         }
+        DoomBoss.tickArrivals(level, now);
+        VaderBoss.tickArrivals(level, now);
         if (now % 20L != 0L) {
             return;
         }
@@ -440,6 +488,12 @@ public final class ThematicVillains {
     private static void tickVillain(ServerLevel level, Tracked tracked, long now) {
         Mob mob = tracked.mob;
         tracked.bar.setProgress(Mth.clamp(mob.getHealth() / mob.getMaxHealth(), 0.0F, 1.0F));
+        if (DoomBoss.isDoomType(tracked.type)) {
+            DoomBoss.tick(level, mob, now);
+        }
+        if (VaderBoss.isVaderType(tracked.type)) {
+            VaderBoss.tick(level, mob, now);
+        }
         if (now % 10L != 0L) {
             return;
         }
@@ -457,6 +511,12 @@ public final class ThematicVillains {
             VillainFx.title(level, mob.position(), 48.0D,
                     Component.translatable("integrated_superheroes.villains." + key + ".title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
                     Component.translatable("integrated_superheroes.villains." + key + ".subtitle").withStyle(ChatFormatting.GRAY));
+            if (DoomBoss.isDoomType(tracked.type) && mob.getTarget() instanceof Player target) {
+                DoomBoss.intro(level, mob, target);
+            }
+            if (VaderBoss.isVaderType(tracked.type) && mob.getTarget() instanceof Player target) {
+                VaderBoss.intro(level, mob, target);
+            }
         }
         if (ULTRON.equals(tracked.type)) {
             summonSentinels(level, mob, data);
@@ -619,7 +679,7 @@ public final class ThematicVillains {
                 mob -> mob.isAlive() && type.equals(typeId(mob))).isEmpty();
     }
 
-    private static Vec3 surfaceSpot(ServerLevel level, Vec3 around, double min, double max) {
+    static Vec3 surfaceSpot(ServerLevel level, Vec3 around, double min, double max) {
         for (int attempt = 0; attempt < 12; attempt++) {
             double angle = level.random.nextDouble() * Math.PI * 2.0D;
             double distance = min + level.random.nextDouble() * (max - min);

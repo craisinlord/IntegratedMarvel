@@ -148,6 +148,29 @@ public final class InfinityGauntletStones {
         return STONES.stream().map(Stone::key).filter(stones::getBoolean).toList();
     }
 
+    public static ItemStack removeStone(ItemStack gauntlet, String key) {
+        Optional<Stone> stone = STONES.stream().filter(s -> s.key().equals(key)).findFirst();
+        if (stone.isEmpty() || !isGauntlet(gauntlet) || !hasStone(gauntlet, key)) {
+            return ItemStack.EMPTY;
+        }
+        CompoundTag data = gauntlet.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag stones = data.getCompound(STONES_TAG);
+        stones.remove(key);
+        data.put(STONES_TAG, stones);
+        if (key.equals(data.getString("integrated_superheroes_selected_stone"))) {
+            String next = STONES.stream().map(Stone::key).filter(stones::getBoolean).findFirst().orElse("");
+            if (next.isEmpty()) {
+                data.remove("integrated_superheroes_selected_stone");
+            } else {
+                data.putString("integrated_superheroes_selected_stone", next);
+            }
+        }
+        gauntlet.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        gauntlet.remove(DataComponents.RARITY);
+        net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(stone.get().itemId());
+        return item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
     public static boolean isKnownStone(String key) {
         return key.equals("snap") || STONES.stream().anyMatch(stone -> stone.key().equals(key));
     }

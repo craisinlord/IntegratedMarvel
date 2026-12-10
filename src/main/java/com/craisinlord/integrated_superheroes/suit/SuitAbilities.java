@@ -43,6 +43,19 @@ public final class SuitAbilities {
     public static final String ARC_CHARGE = "suit_arc_charge";
     public static final String DEPTH_CHARGE = "suit_depth_charge";
     public static final String MAGNET_PULSE = "suit_magnet_pulse";
+    public static final String SINGULARITY_ROUND = "suit_singularity_round";
+    public static final String GRAVITIC_UPHEAVAL = "suit_gravitic_upheaval";
+    public static final String TEMPORAL_DILATION = "suit_temporal_dilation";
+    public static final String TRI_HEAD_VOLLEY = "suit_tri_head_volley";
+    public static final String SOVEREIGN_AEGIS = "suit_sovereign_aegis";
+    public static final String SKY_IS_MINE = "suit_sky_is_mine";
+    public static final String HANDS_OFF_THE_CROWN = "suit_hands_off_the_crown";
+    public static final String NIGHT_TERROR = "suit_night_terror";
+    public static final String BLOODGLASS_BURST = "suit_bloodglass_burst";
+    public static final String PRIMAL_QUAKE = "suit_primal_quake";
+    public static final String AMBUSH = "suit_ambush";
+    public static final String INVERT = "suit_invert";
+    public static final String ROYAL_BOUNDARY = "suit_royal_boundary";
 
     static {
         register(new SuitAbility(AFTERBURNER, "Afterburner", () -> SuitAbilityConfig.AFTERBURNER, SuitMovementAbilities::afterburner));
@@ -52,7 +65,7 @@ public final class SuitAbilities {
         register(new SuitAbility(SHOULDER_ROCKET, "Shoulder Rocket", () -> SuitAbilityConfig.SHOULDER_ROCKET, SuitMissileAbilities::shoulderRocket));
         register(new SuitAbility(ORDNANCE_DROP, "Ordnance Drop", () -> SuitAbilityConfig.ORDNANCE_DROP, SuitMissileAbilities::ordnanceDrop));
         register(new SuitAbility(ROCKET_PUNCH, "Rocket Punch", () -> SuitAbilityConfig.ROCKET_PUNCH, SuitMissileAbilities::rocketPunch));
-        register(new SuitAbility(NUCLEAR_MISSILE, "Nuclear Missile", () -> SuitAbilityConfig.NUCLEAR_MISSILE, SuitMissileAbilities::nuclearMissile));
+        register(new SuitAbility(NUCLEAR_MISSILE, "Nuclear Missile", () -> SuitAbilityConfig.NUCLEAR_MISSILE, SuitNukeLaunch::press));
         register(new SuitAbility(FLARES, "Flares & Flashbang", () -> SuitAbilityConfig.FLARES, SuitCombatAbilities::flares));
         register(new SuitAbility(LASER_RING, "Laser Ring", () -> SuitAbilityConfig.LASER_RING, SuitCombatAbilities::laserRing));
         register(new SuitAbility(STEALTH, "Stealth", () -> SuitAbilityConfig.STEALTH, SuitCombatAbilities::stealth));
@@ -70,6 +83,19 @@ public final class SuitAbilities {
         register(new SuitAbility(ARC_CHARGE, "Arc Charge", () -> SuitAbilityConfig.ARC_CHARGE, SuitIntegrationAbilities::arcCharge));
         register(new SuitAbility(DEPTH_CHARGE, "Depth Charge", () -> SuitAbilityConfig.DEPTH_CHARGE, SuitIntegrationAbilities::depthCharge));
         register(new SuitAbility(MAGNET_PULSE, "Magnet Pulse", () -> SuitAbilityConfig.MAGNET_PULSE, SuitIntegrationAbilities::magnetPulse));
+        register(new SuitAbility(SINGULARITY_ROUND, "Singularity Round", () -> SuitAbilityConfig.SINGULARITY, RoyalSuitAbilities::singularityRound));
+        register(new SuitAbility(GRAVITIC_UPHEAVAL, "Gravitic Upheaval", () -> SuitAbilityConfig.UPHEAVAL, RoyalSuitAbilities::graviticUpheaval));
+        register(new SuitAbility(TEMPORAL_DILATION, "Temporal Dilation", () -> SuitAbilityConfig.DILATION, RoyalSuitAbilities::temporalDilation));
+        register(new SuitAbility(TRI_HEAD_VOLLEY, "Tri-Head Volley", () -> SuitAbilityConfig.TRI_HEAD_VOLLEY, RoyalSuitAbilities::triHeadVolley));
+        register(new SuitAbility(SOVEREIGN_AEGIS, "Sovereign Aegis", () -> SuitAbilityConfig.AEGIS, RoyalSuitAbilities::sovereignAegis));
+        register(new SuitAbility(SKY_IS_MINE, "The Sky Is Mine", () -> SuitAbilityConfig.SKY_IS_MINE, RoyalSuitAbilities::skyIsMine));
+        register(new SuitAbility(HANDS_OFF_THE_CROWN, "Hands Off the Crown", () -> SuitAbilityConfig.HANDS_OFF_THE_CROWN, RoyalSuitAbilities::handsOffTheCrown));
+        register(new SuitAbility(NIGHT_TERROR, "Night Terror", () -> SuitAbilityConfig.NIGHT_TERROR, MaterialSuitAbilities::nightTerror));
+        register(new SuitAbility(BLOODGLASS_BURST, "Bloodglass Burst", () -> SuitAbilityConfig.BLOODGLASS_BURST, MaterialSuitAbilities::bloodglassBurst));
+        register(new SuitAbility(PRIMAL_QUAKE, "Primal Quake", () -> SuitAbilityConfig.PRIMAL_QUAKE, MaterialSuitAbilities::primalQuake));
+        register(new SuitAbility(AMBUSH, "Ambush", () -> SuitAbilityConfig.AMBUSH, MaterialSuitAbilities::ambush));
+        register(new SuitAbility(INVERT, "Invert", () -> SuitAbilityConfig.INVERT, MaterialSuitAbilities::invert));
+        register(new SuitAbility(ROYAL_BOUNDARY, "Royal Boundary", () -> SuitAbilityConfig.ROYAL_BOUNDARY, MaterialSuitAbilities::royalBoundary));
 
         List<String> core = List.of(AFTERBURNER, MICRO_MISSILES, LANDING);
         loadout("iron_man_mark_1", SHOULDER_ROCKET);
@@ -94,6 +120,12 @@ public final class SuitAbilities {
         loadout("iron_man_mark_39", STARBOOST, MICRO_MISSILES, LANDING);
         loadout("iron_man_mark_42", AFTERBURNER, MICRO_MISSILES, ROCKET_PUNCH);
         loadout("iron_man_mark_43", AFTERBURNER, MICRO_MISSILES, PROTON_CANNON);
+        loadout("royal_assailant_iron_man", NUCLEAR_MISSILE, SINGULARITY_ROUND, GRAVITIC_UPHEAVAL, TEMPORAL_DILATION, INVERT);
+        loadout("royal_guardian_iron_man", TRI_HEAD_VOLLEY, SOVEREIGN_AEGIS, SKY_IS_MINE, HANDS_OFF_THE_CROWN, ROYAL_BOUNDARY);
+        loadout("nightmare_iron_man", AFTERBURNER, MICRO_MISSILES, ROCKET_PUNCH, NIGHT_TERROR);
+        loadout("blood_crystal_iron_man", AFTERBURNER, MICRO_MISSILES, LANDING, BLOODGLASS_BURST);
+        loadout("primordial_iron_man", AFTERBURNER, MICRO_MISSILES, MAGNET_PULSE, PRIMAL_QUAKE);
+        loadout("tigers_eye_iron_man", AFTERBURNER, MICRO_MISSILES, OVERCHARGE, AMBUSH);
         loadout("war_machine_mark_1", AFTERBURNER, ORDNANCE_DROP, GRENADE_LAUNCHER);
         loadout("war_machine_mark_2", MICRO_MISSILES, ORDNANCE_DROP, NUCLEAR_MISSILE);
         loadout("iron_patriot", MICRO_MISSILES, ORDNANCE_DROP, RALLY);
@@ -123,7 +155,7 @@ public final class SuitAbilities {
     }
 
     public static boolean isSuitAbility(String name) {
-        return name != null && (ABILITIES.containsKey(name) || PymAbilities.isPym(name));
+        return name != null && (ABILITIES.containsKey(name) || PymAbilities.isPym(name) || SuitPowerItems.isPowerItem(name));
     }
 
     public static List<SuitAbility> loadout(String suitId) {
@@ -149,6 +181,7 @@ public final class SuitAbilities {
     public static void registerLegacyPowerEntries() {
         ABILITIES.values().forEach(ability -> ActivePowerList.activePowerList.put(ability.name(), newPower(ability, 0.0D)));
         PymAbilities.names().forEach((name, displayName) -> ActivePowerList.activePowerList.put(name, newPower(name, displayName, 0.0D)));
+        SuitPowerItems.names().forEach((name, displayName) -> ActivePowerList.activePowerList.put(name, newPower(name, displayName, 0.0D)));
     }
 
     static Power newPower(SuitAbility ability, double cooldown) {
@@ -162,6 +195,9 @@ public final class SuitAbilities {
     public static boolean handle(ServerPlayer player, String name, int slot, String inputType) {
         if (PymAbilities.isPym(name)) {
             return PymAbilities.handle(player, name, slot, inputType);
+        }
+        if (SuitPowerItems.isPowerItem(name)) {
+            return SuitPowerItems.handle(player, name, slot, inputType);
         }
         SuitAbility ability = ABILITIES.get(name);
         if (ability == null) {

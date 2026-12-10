@@ -22,6 +22,7 @@ public final class ThematicCompat {
         modBus.addListener(ThematicCompat::onLoadComplete);
         NeoForge.EVENT_BUS.addListener(ThematicCompat::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener(ThematicCompat::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(ThematicCompat::onServerStopped);
         NeoForge.EVENT_BUS.addListener(ThematicCompat::onCommand);
         SuitPieces.register(modBus);
         ThematicVillains.register();
@@ -66,6 +67,10 @@ public final class ThematicCompat {
 
     private static void onServerStarted(ServerStartedEvent event) {
         ThematicRules.apply(event.getServer());
+    }
+
+    private static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        com.craisinlord.integrated_superheroes.mixin.ThematicProgramServiceAccessor.integratedSuperheroes$setServer(null);
     }
 
     private static void onCommand(CommandEvent event) {

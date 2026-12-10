@@ -62,6 +62,12 @@ public final class IntegratedSuperheroes {
         com.craisinlord.integrated_superheroes.voidworld.VoidWorld.register(modEventBus, modContainer);
         com.craisinlord.integrated_superheroes.voidrealm.variant.VoidVariants.register(modEventBus, modContainer);
         GauntletContent.register(modEventBus);
+        modEventBus.addListener(com.craisinlord.integrated_superheroes.compat.UltimateMark43Pack::onAddPackFinders);
+        if (com.craisinlord.integrated_superheroes.compat.ModCompat.ANTARCHY) {
+            com.craisinlord.integrated_superheroes.suit.RoyalIronManSuits.register(modEventBus);
+            com.craisinlord.integrated_superheroes.suit.AntarchyIronManSuits.register(modEventBus);
+            com.craisinlord.integrated_superheroes.compat.RoyalSuitAntarchy.register(modEventBus);
+        }
         IronManEnergy.register(modEventBus);
         if (com.craisinlord.integrated_superheroes.compat.ModCompat.SCORCHED_GUNS) {
             com.craisinlord.integrated_superheroes.compat.ScorchedGunsTurret.register();

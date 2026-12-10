@@ -90,7 +90,7 @@ public final class SpaceStone {
             return;
         }
         long now = player.server.overworld().getGameTime();
-        int max = cast.infinity() ? 5 : 3;
+        int max = cast.extent(3, 5);
         FoldChain chain = FOLD_CHAINS.get(player.getUUID());
         int used = chain == null || now > chain.windowEnd() ? 1 : chain.used() + 1;
         if (used >= max) {
@@ -98,7 +98,7 @@ public final class SpaceStone {
             cast.cooldown();
             cast.message("space_travelled");
         } else {
-            FOLD_CHAINS.put(player.getUUID(), new FoldChain(used, now + FOLD_WINDOW, cast.infinity()));
+            FOLD_CHAINS.put(player.getUUID(), new FoldChain(used, now + FOLD_WINDOW, cast.tier()));
             cast.message("space_fold_chain", max - used);
         }
     }
@@ -133,7 +133,7 @@ public final class SpaceStone {
     public static void singularity(GauntletCast cast) {
         ServerPlayer player = cast.player();
         Vec3 center = GauntletAim.point(player, 64.0D).add(0.0D, 2.5D, 0.0D);
-        double radius = (cast.infinity() ? 32.0D : 20.0D) * Math.min(2.0D, GauntletConfig.powerMultiplier());
+        double radius = cast.extent(20.0D, 32.0D) * Math.min(2.0D, GauntletConfig.powerMultiplier());
         SINGULARITIES.add(new Singularity(cast.level().dimension(), center, player.getUUID(),
                 player.server.overworld().getGameTime() + SINGULARITY_TICKS, radius, cast.power(), cast.infinity()));
         GauntletFx.cast(player, "space", SoundEvents.END_PORTAL_SPAWN, 0.5F);
@@ -162,7 +162,7 @@ public final class SpaceStone {
             moved = SpaceTravel.teleport(target, end, new Vec3(target.getX(), end.getMinBuildHeight() - 48.0D, target.getZ()),
                     target.getYRot());
         } else {
-            double distance = GauntletConfig.BANISH_DISTANCE.get() * (cast.infinity() ? 2.0D : 1.0D);
+            double distance = cast.extent((double) GauntletConfig.BANISH_DISTANCE.get(), GauntletConfig.BANISH_DISTANCE.get() * 2.0D);
             double angle = level.random.nextDouble() * Math.PI * 2.0D;
             BlockPos preferred = BlockPos.containing(target.getX() + Math.cos(angle) * distance, target.getY(),
                     target.getZ() + Math.sin(angle) * distance);
@@ -191,7 +191,7 @@ public final class SpaceStone {
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             GauntletAbility ability = GauntletAbilities.get("space", 0);
             if (player != null && ability != null) {
-                GauntletAbilityController.addAbilityCooldown(player, "space", 0, ability.cooldownTicks(entry.getValue().infinity()));
+                GauntletAbilityController.addAbilityCooldown(player, "space", 0, ability.cooldownTicks(entry.getValue().tier()));
             }
         }
         tickBanishing(server, now);
@@ -304,7 +304,7 @@ public final class SpaceStone {
         BANISHING.clear();
     }
 
-    private record FoldChain(int used, long windowEnd, boolean infinity) {
+    private record FoldChain(int used, long windowEnd, GauntletTier tier) {
     }
 
     private record Singularity(ResourceKey<Level> dimension, Vec3 center, UUID owner, long expiry, double radius,

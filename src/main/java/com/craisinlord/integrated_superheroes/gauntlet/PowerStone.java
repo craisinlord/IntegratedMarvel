@@ -46,8 +46,9 @@ public final class PowerStone {
         }
         if (cast.onCooldown()) return;
         long now = player.server.overworld().getGameTime();
-        OVERCHARGES.put(player.getUUID(), new Overcharge(now + OVERCHARGE_TICKS, cast.infinity(), cast.crouching(), new float[1]));
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, OVERCHARGE_TICKS + 200, 9, false, true, true));
+        OVERCHARGES.put(player.getUUID(), new Overcharge(now + OVERCHARGE_TICKS, cast.tier(), cast.crouching(), new float[1]));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, OVERCHARGE_TICKS + 200,
+                Math.min(9, (int) Math.round(9 * cast.tier().powerScale())), false, true, true));
         GauntletFx.cast(player, "power", SoundEvents.BEACON_ACTIVATE, 0.5F);
         cast.message("power_overcharge");
     }
@@ -84,7 +85,7 @@ public final class PowerStone {
         if (!OVERCHARGES.remove(player.getUUID(), charge)) return;
         ServerLevel level = player.serverLevel();
         float stored = charge.stored()[0];
-        double multiplier = GauntletConfig.powerMultiplier() * (charge.infinity() ? 1.5D : 1.0D);
+        double multiplier = charge.tier().power();
         double radius = Math.min(48.0D, (5.0D + stored * 0.35D) * multiplier);
         float damage = (float) ((10.0D + stored * 2.5D) * multiplier);
         Vec3 center = player.position();
@@ -98,7 +99,7 @@ public final class PowerStone {
             target.hurtMarked = true;
         }
         if (GauntletConfig.griefing()) {
-            crater(player, level, BlockPos.containing(center).below(), Math.min(12.0D, radius * 0.35D), charge.infinity());
+            crater(player, level, BlockPos.containing(center).below(), Math.min(12.0D, radius * 0.35D), charge.tier().infinity());
         }
         if (HeroFx.vfx(level, center, "gamma_shockwave", 0xFF000000 | GauntletAbilities.stoneColor("power"), (float) Math.min(radius, 32.0D))) {
             HeroFx.vfx(level, center, "slam_fracture_large", 0, (float) Math.min(radius * 0.5D, 12.0D));
@@ -111,7 +112,7 @@ public final class PowerStone {
         GauntletFx.shake(level, center, (float) Math.min(3.0D, 1.0D + stored * 0.05D), 30, (float) radius * 2.0F);
         GauntletAbility ability = GauntletAbilities.get("power", 0);
         if (ability != null) {
-            GauntletAbilityController.addAbilityCooldown(player, "power", 0, ability.cooldownTicks(charge.infinity()));
+            GauntletAbilityController.addAbilityCooldown(player, "power", 0, ability.cooldownTicks(charge.tier()));
         }
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                 "message.integrated_superheroes.gauntlet.power_release", Math.round(stored)), true);
@@ -271,6 +272,6 @@ public final class PowerStone {
         }
     }
 
-    private record Overcharge(long expiry, boolean infinity, boolean crouching, float[] stored) {
+    private record Overcharge(long expiry, GauntletTier tier, boolean crouching, float[] stored) {
     }
 }

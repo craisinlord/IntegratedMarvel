@@ -51,6 +51,20 @@ public final class VillainConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALIEN_BLOOD_MOBS;
     public static final ModConfigSpec.DoubleValue ALIEN_BLOOD_CHANCE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALIEN_BLOOD_SURE_MOBS;
+    public static final ModConfigSpec.BooleanValue DOOM_ENABLED;
+    public static final ModConfigSpec.DoubleValue DOOM_PER_HIT_CAP;
+    public static final ModConfigSpec.DoubleValue DOOM_DPS_CAP;
+    public static final ModConfigSpec.DoubleValue DOOM_HEALTH_PER_EXTRA_PLAYER;
+    public static final ModConfigSpec.DoubleValue DOOM_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DOOM_ARRIVAL_TRIGGERS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DOOM_CHOICE_ADVANCEMENTS;
+    public static final ModConfigSpec.BooleanValue VADER_ENABLED;
+    public static final ModConfigSpec.DoubleValue VADER_PER_HIT_CAP;
+    public static final ModConfigSpec.DoubleValue VADER_DPS_CAP;
+    public static final ModConfigSpec.DoubleValue VADER_HEALTH_PER_EXTRA_PLAYER;
+    public static final ModConfigSpec.DoubleValue VADER_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> VADER_ARRIVAL_TRIGGERS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> VADER_CHOICE_ADVANCEMENTS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -159,6 +173,40 @@ public final class VillainConfig {
         ALIEN_BLOOD_SURE_MOBS = builder.comment("Gigeresque aliens that always drop 1 or 2 Alien Blood when killed by a player.")
                 .defineListAllowEmpty("alienBloodSureMobs", List.of("gigeresque:draconictemplebeast", "gigeresque:moonlighthorrortemplebeast",
                         "gigeresque:ravenoustemplebeast", "gigeresque:baphomorph"), () -> "", entry -> entry instanceof String);
+        builder.comment("Doctor Doom. He comes to a player outdoors at night after one of the arrivalTriggers. The first time it's a Doombot",
+                "in his armor, then the real one comes the next night. Using Doombot Circuitry outdoors at night calls the real one back.").push("doom");
+        DOOM_ENABLED = builder.define("enabled", true);
+        DOOM_PER_HIT_CAP = builder.comment("Most damage one hit can deal to Doom.")
+                .defineInRange("perHitCap", 50.0D, 1.0D, 100000.0D);
+        DOOM_DPS_CAP = builder.comment("Damage per second allowed over a rolling 5 seconds. Damage above it is lost. Hits while he's staggered ignore it.")
+                .defineInRange("dpsCap", 15.0D, 0.5D, 100000.0D);
+        DOOM_HEALTH_PER_EXTRA_PLAYER = builder.comment("Each extra player within 32 blocks when he arrives adds this fraction of his health.")
+                .defineInRange("healthPerExtraPlayer", 0.5D, 0.0D, 10.0D);
+        DOOM_DAMAGE_MULTIPLIER = builder.comment("Multiplier for every attack Doom and his Doombots make.")
+                .defineInRange("damageMultiplier", 1.0D, 0.0D, 100.0D);
+        DOOM_ARRIVAL_TRIGGERS = builder.comment("Advancement IDs that send Doom to the player who earns them. gauntlet_complete means finishing an Infinity Gauntlet.")
+                .defineListAllowEmpty("arrivalTriggers", List.of("gauntlet_complete"), () -> "", entry -> entry instanceof String);
+        DOOM_CHOICE_ADVANCEMENTS = builder.comment("advancement=line pairs. A player with the advancement hears Doom's line 'line' at half health",
+                "(integrated_superheroes.villains.doom.line.choice.<line>).")
+                .defineListAllowEmpty("choiceAdvancements", List.of(), () -> "", entry -> entry instanceof String);
+        builder.pop();
+        builder.comment("Darth Vader. He comes to a player outdoors after one of the arrivalTriggers, with Stormtroopers.",
+                "Using a Bleeding Kyber Crystal after beating him calls him back.").push("vader");
+        VADER_ENABLED = builder.define("enabled", true);
+        VADER_PER_HIT_CAP = builder.comment("Most damage one hit can deal to Vader.")
+                .defineInRange("perHitCap", 50.0D, 1.0D, 100000.0D);
+        VADER_DPS_CAP = builder.comment("Damage per second allowed over a rolling 5 seconds. Damage above it is lost. Hits while he's open ignore it.")
+                .defineInRange("dpsCap", 18.0D, 0.5D, 100000.0D);
+        VADER_HEALTH_PER_EXTRA_PLAYER = builder.comment("Each extra player within 32 blocks when he arrives adds this fraction of his health.")
+                .defineInRange("healthPerExtraPlayer", 0.5D, 0.0D, 10.0D);
+        VADER_DAMAGE_MULTIPLIER = builder.comment("Multiplier for every attack Vader and his Stormtroopers make.")
+                .defineInRange("damageMultiplier", 1.0D, 0.0D, 100.0D);
+        VADER_ARRIVAL_TRIGGERS = builder.comment("Advancement IDs that send Vader to the player who earns them.")
+                .defineListAllowEmpty("arrivalTriggers", List.of("integrated_superheroes:villains/doom"), () -> "", entry -> entry instanceof String);
+        VADER_CHOICE_ADVANCEMENTS = builder.comment("advancement=line pairs. A player with the advancement hears Vader's line 'line' at half health",
+                "(integrated_superheroes.villains.vader.line.choice.<line>).")
+                .defineListAllowEmpty("choiceAdvancements", List.of(), () -> "", entry -> entry instanceof String);
+        builder.pop();
         builder.pop();
         SPEC = builder.build();
     }

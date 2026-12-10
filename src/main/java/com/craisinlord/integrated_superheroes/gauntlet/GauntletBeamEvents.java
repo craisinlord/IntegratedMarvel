@@ -26,13 +26,16 @@ public final class GauntletBeamEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            GauntletAbilityController.tickBeam(player);
+            GauntletAbilityController.runScoped(() -> GauntletAbilityController.tickBeam(player));
         }
     }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
+        GauntletAbilityController.runScoped(() -> tickManagers(event.getServer()));
+    }
+
+    private static void tickManagers(MinecraftServer server) {
         SpacePortalManager.tick(server);
         SpaceDestinationManager.tick(server);
         RealityStone.tick(server);
@@ -53,6 +56,7 @@ public final class GauntletBeamEvents {
         SnapStone.tick(server);
         BlockEditQueue.tick(server);
         GauntletHudSync.tick(server);
+        GauntletPry.tick(server);
     }
 
     @SubscribeEvent
@@ -80,6 +84,7 @@ public final class GauntletBeamEvents {
         SnapStone.clear();
         BlockEditQueue.clear();
         GauntletHudSync.clear();
+        GauntletPry.clear();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -99,6 +104,17 @@ public final class GauntletBeamEvents {
             GauntletAbilityController.cancelBeam(player);
             GauntletAbilityController.clearPlayerSession(player.getUUID());
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onBossDamage(LivingIncomingDamageEvent event) {
+        if (event.getAmount() <= 0.0F || !(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
+        if (!com.craisinlord.integrated_superheroes.hero.HeroAbilities.isBoss(event.getEntity())) return;
+        net.minecraft.world.item.ItemStack gauntlet = InfinityGauntletStones.equippedGauntlet(attacker);
+        if (!GauntletAbilityController.inDamageScope() && !InfinityGauntletStones.isGauntlet(attacker.getMainHandItem())) return;
+        if (gauntlet.isEmpty() || InfinityGauntletStones.installedStoneKeys(gauntlet).isEmpty()
+                || InfinityGauntletStones.hasAllStones(gauntlet)) return;
+        event.setAmount((float) (event.getAmount() * GauntletConfig.bossDamageBelowFull()));
     }
 
     @SubscribeEvent
@@ -169,6 +185,7 @@ public final class GauntletBeamEvents {
             RealityClipboard.clearPlayer(player.getUUID());
             TimeRewindManager.clearPlayer(player.getUUID());
             GauntletHudSync.clearPlayer(player.getUUID());
+            GauntletPry.clearPlayer(player.getUUID());
         }
     }
 }

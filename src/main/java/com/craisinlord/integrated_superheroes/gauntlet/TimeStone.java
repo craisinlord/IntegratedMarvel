@@ -128,7 +128,7 @@ public final class TimeStone {
             cast.message("time_no_target");
             return;
         }
-        int radius = cast.infinity() ? 4 : 1;
+        int radius = cast.extent(1, 4);
         int grown = 0;
         for (BlockPos pos : BlockPos.betweenClosed(hit.getBlockPos().offset(-radius, -1, -radius), hit.getBlockPos().offset(radius, 1, radius))) {
             if (grow(player, level, pos.immutable())) grown++;
@@ -186,7 +186,7 @@ public final class TimeStone {
         BlockHitResult hit = GauntletAim.block(player, 32.0D);
         Vec3 center = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation()
                 : player.position().add(player.getLookAngle().normalize().scale(16.0D));
-        double radius = cast.infinity() ? 32.0D : 20.0D;
+        double radius = cast.extent(20.0D, 32.0D);
         double rate = fieldRate(player.getUUID());
         TimeDilationApi.createField(cast.level(), center, radius, rate, 400, player.getUUID(), true);
         TimeFieldManager.create(cast.level(), center, radius, rate, 400, player.getUUID());

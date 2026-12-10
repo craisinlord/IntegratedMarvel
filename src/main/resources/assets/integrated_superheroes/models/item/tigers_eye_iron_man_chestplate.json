@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "integrated_superheroes:item/tigers_eye_iron_man_chestplate"
+  }
+}

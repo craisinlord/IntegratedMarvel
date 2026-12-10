@@ -116,7 +116,7 @@ public final class SuitIntegrationAbilities {
         tag.putString(CHARGE_KIND, kind);
     }
 
-    private static SuitAbility.Result fireCharge(SuitContext context, AbstractHurtingProjectile charge, String kind, SuitAbilityConfig.Settings settings,
+    static SuitAbility.Result fireCharge(SuitContext context, AbstractHurtingProjectile charge, String kind, SuitAbilityConfig.Settings settings,
                                                  net.minecraft.sounds.SoundEvent sound) {
         LivingEntity player = context.caster();
         Vec3 look = player.getLookAngle();

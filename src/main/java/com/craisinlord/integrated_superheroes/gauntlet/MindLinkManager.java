@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class MindLinkManager {
     private static final double MAX_DISTANCE = 64.0D;
+    private static final double MARTIAN_MAX_DISTANCE = 32.0D;
     private static final int ATTACK_INTERVAL = 10;
     private static final Map<UUID, Link> LINKS = new ConcurrentHashMap<>();
 
@@ -57,7 +58,7 @@ public final class MindLinkManager {
             cast.message("mind_no_target");
             return;
         }
-        int duration = cast.infinity() ? 800 : 400;
+        int duration = cast.extent(400, 800);
         boolean playerTarget = target instanceof ServerPlayer;
         if (playerTarget) {
             if (!MindControlManager.control(player, target, duration, true)) {
@@ -74,12 +75,34 @@ public final class MindLinkManager {
         }
         long now = player.server.overworld().getGameTime();
         LINKS.put(player.getUUID(), new Link(target.getUUID(), target.level().dimension(), now + duration, playerTarget,
-                cast.infinity(), new boolean[1], new long[1]));
+                cast.tier(), false, new boolean[1], new long[1]));
         MindControlManager.seedInput(player);
         PacketDistributor.sendToPlayer(player, new MindLinkPayload(target.getId(), true));
         GauntletFx.burst(cast.level(), target.getEyePosition(), "mind", 30, 0.4D);
         GauntletFx.cast(player, "mind", SoundEvents.EVOKER_PREPARE_WOLOLO, 0.6F);
         cast.message("mind_link", target.getDisplayName());
+    }
+
+    public static boolean possess(ServerPlayer player, Mob mob, int duration) {
+        if (LINKS.containsKey(player.getUUID()) || isLinkedTarget(mob.getUUID())
+                || MindControlManager.isControlled(mob.getUUID()) || mob.level() != player.level()) {
+            return false;
+        }
+        GauntletEntityLocks.remember(mob);
+        mob.setTarget(null);
+        mob.getNavigation().stop();
+        mob.setNoAi(true);
+        long now = player.server.overworld().getGameTime();
+        LINKS.put(player.getUUID(), new Link(mob.getUUID(), mob.level().dimension(), now + duration, false, new GauntletTier(5, false), true,
+                new boolean[1], new long[1]));
+        MindControlManager.seedInput(player);
+        PacketDistributor.sendToPlayer(player, new MindLinkPayload(mob.getId(), true));
+        return true;
+    }
+
+    public static boolean isMartianLink(UUID controller) {
+        Link link = LINKS.get(controller);
+        return link != null && link.martian();
     }
 
     public static void tick(MinecraftServer server) {
@@ -92,8 +115,8 @@ public final class MindLinkManager {
             Entity entity = level == null ? null : level.getEntity(link.target());
             if (controller == null || !controller.isAlive() || now >= link.expiry()
                     || !(entity instanceof LivingEntity target) || !target.isAlive()
-                    || controller.level() != target.level() || controller.distanceToSqr(target) > MAX_DISTANCE * MAX_DISTANCE
-                    || !hasMindGauntlet(controller)) {
+                    || controller.level() != target.level() || controller.distanceToSqr(target) > maxDistance(link)
+                    || !sourceHeld(controller, link)) {
                 end(server, entry.getKey(), now >= link.expiry() ? "mind_link_end" : "mind_link_lost");
                 continue;
             }
@@ -104,6 +127,18 @@ public final class MindLinkManager {
                         target.getZ(), 2, 0.15D, 0.05D, 0.15D, 0.0D);
             }
         }
+    }
+
+    private static double maxDistance(Link link) {
+        double distance = link.martian() ? MARTIAN_MAX_DISTANCE : MAX_DISTANCE;
+        return distance * distance;
+    }
+
+    private static boolean sourceHeld(ServerPlayer controller, Link link) {
+        if (link.martian()) {
+            return com.craisinlord.integrated_superheroes.hero.MartianPower.isMartian(controller) && !controller.isOnFire();
+        }
+        return hasMindGauntlet(controller);
     }
 
     private static boolean hasMindGauntlet(ServerPlayer player) {
@@ -121,7 +156,7 @@ public final class MindLinkManager {
         mob.yBodyRot = yaw;
         mob.setXRot(pitch);
         double speed = mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * (input.sprint() ? 1.4D : 1.0D)
-                * (link.infinity() ? 1.5D : 1.0D);
+                * (link.tier().infinity() ? 1.5D : 1.0D);
         speed = Math.clamp(speed, 0.12D, 0.8D);
         double forward = (input.up() ? 1.0D : 0.0D) - (input.down() ? 1.0D : 0.0D);
         double strafe = (input.left() ? 1.0D : 0.0D) - (input.right() ? 1.0D : 0.0D);
@@ -208,10 +243,14 @@ public final class MindLinkManager {
         if (level != null && entity != null) {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, entity.getX(), entity.getEyeY(), entity.getZ(), 20, 0.2D, 0.2D, 0.2D, 0.05D);
         }
+        if (link.martian()) {
+            com.craisinlord.integrated_superheroes.hero.MartianPower.endMindControl(controller, messageKey.equals("mind_link_lost"));
+            return;
+        }
         controller.displayClientMessage(Component.translatable("message.integrated_superheroes.gauntlet." + messageKey), true);
         GauntletAbility ability = GauntletAbilities.get("mind", 3);
         if (ability != null) {
-            GauntletAbilityController.addAbilityCooldown(controller, "mind", 3, ability.cooldownTicks(link.infinity()));
+            GauntletAbilityController.addAbilityCooldown(controller, "mind", 3, ability.cooldownTicks(link.tier()));
         }
     }
 
@@ -220,7 +259,7 @@ public final class MindLinkManager {
         LINKS.clear();
     }
 
-    private record Link(UUID target, ResourceKey<Level> dimension, long expiry, boolean playerTarget, boolean infinity,
-                        boolean[] attacking, long[] lastAttack) {
+    private record Link(UUID target, ResourceKey<Level> dimension, long expiry, boolean playerTarget, GauntletTier tier,
+                        boolean martian, boolean[] attacking, long[] lastAttack) {
     }
 }

@@ -61,6 +61,10 @@ public final class ExistingSerumSkins {
         if (ModCompat.VILTRUMITE) {
             skin("invincible", ViltrumitePower.ID, 0xFFD300, 0x1E5AA8);
             skin("omni_man", ViltrumitePower.ID, 0xF2F2F2, 0xC8102E);
+            skin("conquest", ViltrumitePower.ID, 0xF2F2F2, 0x9EA2A3);
+            skin("lucan", ViltrumitePower.ID, 0xD3DAD6, 0x707777);
+            skin("thula", ViltrumitePower.ID, 0xD3DAD6, 0x707777);
+            skin("vidor", ViltrumitePower.ID, 0xD3DAD6, 0x707777);
         }
 
         skin("she_hulk", HulkPower.ID, 0x7FC77A, 0x9CFF6A);

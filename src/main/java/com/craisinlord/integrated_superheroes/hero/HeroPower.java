@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -20,6 +21,21 @@ public record HeroPower(
         List<Toggle> toggles,
         Hooks hooks
 ) {
+    public HeroPower {
+        if (passives.contains("agility")) {
+            if (toggles.stream().noneMatch(toggle -> toggle.flag().equals(HeroToggles.DASH.flag()))) {
+                List<Toggle> withDash = new ArrayList<>(toggles);
+                withDash.add(HeroToggles.DASH);
+                toggles = List.copyOf(withDash);
+            }
+            if (abilities.stream().noneMatch(ability -> ability.name().equals(HeroToggles.WHEEL_ABILITY))) {
+                List<Ability> withWheel = new ArrayList<>(abilities);
+                withWheel.add(HeroToggles.WHEEL);
+                abilities = List.copyOf(withWheel);
+            }
+        }
+    }
+
     public record Ability(String name, String displayName, Handler handler, Cast cast) {
         public Ability(String name, String displayName, Handler handler) {
             this(name, displayName, handler, null);

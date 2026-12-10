@@ -16,10 +16,10 @@
   },
   "ingredients": [
     {
-      "item": "minecraft:netherite_ingot"
+      "item": "integrated_superheroes:imperial_durasteel"
     },
     {
-      "item": "minecraft:netherite_ingot"
+      "item": "integrated_superheroes:imperial_durasteel"
     },
     {
       "item": "thematic:fear_battery"
@@ -40,7 +40,7 @@
       "item": "thematic:heart_rate_monitor"
     },
     {
-      "item": "thematic:ruby"
+      "item": "integrated_superheroes:bleeding_kyber_crystal"
     }
   ],
   "results": {

@@ -5,18 +5,18 @@
       "modid": "thematic"
     }
   ],
-  "parent": "integrated_superheroes:justice_league/martian",
+  "parent": "integrated_superheroes:fantastic_four/silver_surfer",
   "display": {
     "icon": {
-      "id": "minecraft:slime_ball"
+      "id": "minecraft:arrow"
     },
     "title": {
-      "translate": "advancements.integrated_superheroes.justice_league.martian.shapeshifter.title"
+      "translate": "advancements.integrated_superheroes.fantastic_four.silver_surfer.return_to_sender.title"
     },
     "description": {
-      "translate": "advancements.integrated_superheroes.justice_league.martian.shapeshifter.description"
+      "translate": "advancements.integrated_superheroes.fantastic_four.silver_surfer.return_to_sender.description"
     },
-    "frame": "task",
+    "frame": "goal",
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false

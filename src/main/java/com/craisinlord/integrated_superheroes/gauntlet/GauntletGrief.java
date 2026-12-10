@@ -4,6 +4,7 @@ import net.minecraft.core.SectionPos;
 import java.util.Set;
 import com.craisinlord.integrated_superheroes.IntegratedSuperheroes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +23,11 @@ public final class GauntletGrief {
     private static final ThreadLocal<Boolean> PROBING = ThreadLocal.withInitial(() -> false);
 
     private GauntletGrief() {
+    }
+
+    public static boolean uncopyable(BlockState state) {
+        if (state.is(UNCOPYABLE)) return true;
+        return "securitycraft".equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
     }
 
     public static boolean probing() {

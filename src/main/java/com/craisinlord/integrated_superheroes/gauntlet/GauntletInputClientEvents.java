@@ -13,6 +13,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = IntegratedSuperheroes.MODID, value = Dist.CLIENT)
 public final class GauntletInputClientEvents {
     private static MindControlInputPayload lastMindInput;
+    private static long pryStartedAt = -1L;
+    private static String pryStone = "";
+    private static boolean pryLocked;
 
     private GauntletInputClientEvents() {
     }
@@ -22,8 +25,10 @@ public final class GauntletInputClientEvents {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             lastMindInput = null;
+            pryStartedAt = -1L;
             return;
         }
+        tickPry(minecraft);
         if (minecraft.screen == null && GauntletKeyMappings.PREVIOUS_STONE.consumeClick()) {
             PacketDistributor.sendToServer(new GauntletInputPayload(GauntletAbilityController.PREVIOUS_STONE, 0.0D));
         }
@@ -47,7 +52,7 @@ public final class GauntletInputClientEvents {
             minecraft.player.setXRot(MindControlClientState.state().pitch());
             minecraft.player.setSprinting(MindControlClientState.state().sprint());
         }
-        if ((MindControlClientState.controlling() || MindLinkClient.active())
+        if (MindLinkClient.active() || MindControlClientState.controlling()
                 && !gauntlet.isEmpty() && InfinityGauntletStones.hasStone(gauntlet, "mind")) {
             MindControlInputPayload input = new MindControlInputPayload(
                     minecraft.screen == null && minecraft.options.keyUp.isDown(),
@@ -65,6 +70,38 @@ public final class GauntletInputClientEvents {
         } else {
             lastMindInput = null;
         }
+    }
+
+    private static void tickPry(Minecraft minecraft) {
+        var held = minecraft.player.getMainHandItem();
+        boolean keys = minecraft.screen == null && minecraft.options.keyShift.isDown() && GauntletKeyMappings.ABILITY_INFO.isDown();
+        if (!keys) pryLocked = false;
+        if (pryStartedAt >= 0L && InfinityGauntletStones.isGauntlet(held) && !InfinityGauntletStones.hasStone(held, pryStone)) {
+            pryStartedAt = -1L;
+            pryStone = "";
+            pryLocked = true;
+        }
+        String stone = InfinityGauntletStones.isGauntlet(held) ? InfinityGauntletStones.selectedStone(held) : "";
+        boolean wanted = keys && !pryLocked && !stone.isEmpty() && InfinityGauntletStones.hasStone(held, stone);
+        if (wanted && (pryStartedAt < 0L || !stone.equals(pryStone))) {
+            if (pryStartedAt >= 0L) PacketDistributor.sendToServer(new GauntletInputPayload(GauntletAbilityController.PRY_STOP, 0.0D));
+            pryStartedAt = minecraft.player.level().getGameTime();
+            pryStone = stone;
+            PacketDistributor.sendToServer(new GauntletInputPayload(GauntletAbilityController.PRY_START, 0.0D));
+        } else if (!wanted && pryStartedAt >= 0L) {
+            pryStartedAt = -1L;
+            pryStone = "";
+            PacketDistributor.sendToServer(new GauntletInputPayload(GauntletAbilityController.PRY_STOP, 0.0D));
+        }
+    }
+
+    public static float pryProgress(Minecraft minecraft) {
+        if (pryStartedAt < 0L || minecraft.level == null) return -1.0F;
+        return Math.clamp((minecraft.level.getGameTime() - pryStartedAt) / (float) GauntletPry.PRY_TICKS, 0.0F, 1.0F);
+    }
+
+    public static String pryStone() {
+        return pryStone;
     }
 
     @SubscribeEvent

@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class IronManSuits {
@@ -18,6 +19,7 @@ public final class IronManSuits {
 
     public static ModConfigSpec.DoubleValue FLAMETHROWER_DAMAGE;
     public static ModConfigSpec.IntValue ENCHANTABILITY;
+    public static ModConfigSpec.ConfigValue<List<? extends String>> ICING_SUITS;
 
     private IronManSuits() {
     }
@@ -34,6 +36,9 @@ public final class IronManSuits {
                 .defineInRange("flamethrowerDamage", 4.0D, 0.0D, 10000.0D);
         ENCHANTABILITY = builder.comment("Enchanting table enchantability of every Iron Man, War Machine and Iron Patriot piece.")
                 .defineInRange("enchantability", 15, 1, 100);
+        ICING_SUITS = builder.comment("Suits that still ice up and lose flight above their ceiling (Y 256, Mk2 Y 128). Every other suit flies as high as it likes.")
+                .defineListAllowEmpty("icingSuits", List.of("iron_man_mark_1", "iron_man_mark_2", "iron_man_mark_3", "iron_man_mark_5", "iron_man_mark_6", "war_machine_mark_1"),
+                        () -> "iron_man_mark_1", entry -> entry instanceof String);
         suit(builder, "iron_man_mark_1", 3, 8, 6, 3, 1.0, 0, 15, 0, 1.0, 20, 0.3);
         suit(builder, "iron_man_mark_2", 3, 8, 6, 3, 2.0, 10, 15, 0, 1.03, 40, 0.4);
         suit(builder, "iron_man_mark_3", 4, 8, 6, 3, 2.2, 11, 14, 0, 1.08, 50, 0.4);
@@ -59,6 +64,12 @@ public final class IronManSuits {
         suit(builder, "iron_man_mark_39", 6, 13, 10, 6, 4.6, 53, 9, 216, 3.1, 1200, 0.95);
         suit(builder, "iron_man_mark_42", 6, 14, 10, 5, 4.8, 56, 8, 233, 2.89, 1500, 1.0);
         suit(builder, "iron_man_mark_43", 6, 14, 10, 6, 5.0, 60, 8, 250, 3.0, 1500, 1.0);
+        suit(builder, "royal_assailant_iron_man", 7, 16, 12, 7, 6.0, 80, 6, 330, 3.3, 2000, 1.0);
+        suit(builder, "royal_guardian_iron_man", 7, 16, 12, 7, 8.0, 68, 7, 290, 3.0, 2400, 1.0);
+        suit(builder, "nightmare_iron_man", 6, 15, 10, 5, 4.8, 62, 8, 256, 2.89, 1500, 1.0);
+        suit(builder, "blood_crystal_iron_man", 4, 10, 7, 4, 3.0, 14, 14, 44, 1.26, 120, 0.5);
+        suit(builder, "primordial_iron_man", 6, 13, 10, 5, 4.25, 44, 10, 169, 2.38, 800, 0.85);
+        suit(builder, "tigers_eye_iron_man", 4, 11, 8, 4, 3.25, 19, 13, 112, 1.48, 210, 0.55);
         suit(builder, "war_machine_mark_1", 4, 9, 7, 4, 3.0, 13, 14, 40, 1.2, 120, 0.5);
         suit(builder, "war_machine_mark_2", 5, 12, 9, 6, 3.6, 27, 11, 93, 1.8, 450, 0.7);
         suit(builder, "iron_patriot", 5, 12, 9, 6, 3.6, 27, 11, 93, 1.9, 450, 0.7);
@@ -98,7 +109,7 @@ public final class IronManSuits {
 
     public static String suitId(Item item) {
         ResourceLocation key = BuiltInRegistries.ITEM.getKey(item);
-        if (!"marvel".equals(key.getNamespace())) {
+        if (!"marvel".equals(key.getNamespace()) && !com.craisinlord.integrated_superheroes.IntegratedSuperheroes.MODID.equals(key.getNamespace())) {
             return null;
         }
         String path = key.getPath();
@@ -109,6 +120,16 @@ public final class IronManSuits {
             }
         }
         return null;
+    }
+
+    public static boolean ices(LivingEntity living) {
+        ItemStack chest = living.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest.isEmpty()) {
+            return true;
+        }
+        ResourceLocation key = BuiltInRegistries.ITEM.getKey(chest.getItem());
+        String path = key.getPath().endsWith("_chestplate") ? key.getPath().substring(0, key.getPath().length() - "_chestplate".length()) : key.getPath();
+        return ICING_SUITS == null || ICING_SUITS.get().contains(path);
     }
 
     public static String fullSuitId(LivingEntity living) {

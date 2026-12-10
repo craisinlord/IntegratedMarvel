@@ -127,8 +127,8 @@ public final class CleanupConfig {
         HIDE_VARIANTS = builder.comment("Hide suits that can only be made by swapping looks at the Suit Table, and their pieces, from JEI and EMI.",
                         "They stay in the creative tab and in the Suit Table's Variants tab.")
                 .define("hideVariants", true);
-        HIDE_SERUM_COSTUMES = builder.comment("Hide serum heroes' costume suits from JEI and EMI. Every one of them is a look you can pick with /heroskin.",
-                        "They still exist and can still be crafted.")
+        HIDE_SERUM_COSTUMES = builder.comment("Hide serum heroes' Thematic costume suits from JEI and EMI. Every one of them is a look you can pick with /heroskin.",
+                        "Marvel and Marvel Legacy hero suits stay visible and craftable.")
                 .define("hideSerumCostumes", true);
         builder.pop();
         builder.comment("Catalog cleanup only hides entries and disables recipes; existing inventory items are never removed. Restart after changes.").push("catalog");

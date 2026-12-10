@@ -86,7 +86,7 @@ public final class HeroAttributes {
                 return true;
             }
         }
-        return ModCompat.THEMATIC && ThematicFixes.suited(player);
+        return ModCompat.THEMATIC && (ThematicFixes.suited(player) || ThematicFixes.thematicItem(player.getItemBySlot(EquipmentSlot.CHEST)));
     }
 
     private static double beyondSuit(Map<Attribute, Double> suit, Attribute attribute, double amount) {

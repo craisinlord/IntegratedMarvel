@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "integrated_superheroes:item/blood_crystal_iron_man_boots"
+  }
+}

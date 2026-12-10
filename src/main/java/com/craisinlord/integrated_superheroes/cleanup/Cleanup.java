@@ -169,7 +169,7 @@ public final class Cleanup {
                 "cement_bricks", "cement_panel", "cement_pillar", "cement_pillar_wall", "cement_slab", "cement_stairs", "cement_wall",
                 "polished_cement", "polished_cement_pillar", "polished_cement_pillar_wall", "polished_cement_slab", "polished_cement_stairs",
                 "polished_cement_wall", "dripstone_brick_slab", "dripstone_brick_stairs", "dripstone_brick_wall", "dripstone_bricks",
-                "polished_dripstone", "polished_dripstone_slab", "polished_dripstone_stairs", "polished_dripstone_wall")) {
+                "polished_dripstone", "polished_dripstone_slab", "polished_dripstone_stairs", "polished_dripstone_wall", "metal_pipe")) {
             bloat.remove("thematic:" + id);
         }
         for (String candy : List.of("red", "green")) {

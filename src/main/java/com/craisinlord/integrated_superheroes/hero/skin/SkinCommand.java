@@ -1,5 +1,7 @@
 package com.craisinlord.integrated_superheroes.hero.skin;
 
+import com.craisinlord.integrated_superheroes.compat.ModCompat;
+import com.craisinlord.integrated_superheroes.hero.ViltrumitePower;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -123,6 +125,7 @@ public final class SkinCommand {
             boolean serumOption = SerumSkins.byId(id).isPresent() || SerumLooks.byId(power, id).isPresent();
             if (suitLook != null && !serumOption) {
                 SkinData.setSuitLook(target, suitLook);
+                viltrumiteSuit(target, power, "");
                 Component name = SerumLooks.name(suitLook);
                 target.sendSystemMessage(Component.translatable(KEY + "set", name));
                 if (!self) {
@@ -161,6 +164,7 @@ public final class SkinCommand {
                     return changed;
                 }
                 SkinData.chooseLook(target, look.get());
+                viltrumiteSuit(target, power, "");
                 Component name = look.get().name();
                 target.sendSystemMessage(Component.translatable(KEY + "set", name));
                 if (!self) {
@@ -185,6 +189,7 @@ public final class SkinCommand {
                 }
             }
             SkinData.choose(target, id);
+            viltrumiteSuit(target, power, id);
             Component message = message(id, skin, null);
             target.sendSystemMessage(message);
             if (!self) {
@@ -194,6 +199,12 @@ public final class SkinCommand {
             changed++;
         }
         return changed;
+    }
+
+    private static void viltrumiteSuit(ServerPlayer target, String power, String look) {
+        if (ModCompat.VILTRUMITE && ViltrumitePower.ID.equals(power)) {
+            ViltrumitePower.lookChosen(target, look);
+        }
     }
 
     private static Component message(String id, Optional<SerumSkin> skin, ServerPlayer other) {

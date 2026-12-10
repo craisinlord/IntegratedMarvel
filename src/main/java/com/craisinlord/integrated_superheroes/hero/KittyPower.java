@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +61,7 @@ public final class KittyPower {
     private static final Map<UUID, Integer> SENT = ServerState.map(new HashMap<>());
     private static final Map<UUID, Long> GUESTS = ServerState.map(new HashMap<>());
     private static final Map<UUID, Long> UNTOUCHABLE_UNTIL = ServerState.map(new HashMap<>());
-    private static final Map<UUID, Vec3> LAST_SOLID = ServerState.map(new HashMap<>());
+    private static final Map<UUID, SolidSpot> LAST_SOLID = ServerState.map(new HashMap<>());
     private static final Map<UUID, Vec3> SERVER_OK = ServerState.map(new HashMap<>());
     private static final Map<UUID, Vec3> CLIENT_OK = ClientState.map(new HashMap<>());
     private static final List<BlockPos> RESCUE_OFFSETS = rescueOffsets();
@@ -236,7 +237,7 @@ public final class KittyPower {
         boolean phasing = isPhasing(player);
         if (!phasing) {
             if (player.onGround()) {
-                LAST_SOLID.put(player.getUUID(), player.position());
+                LAST_SOLID.put(player.getUUID(), new SolidSpot(player.level().dimension(), player.position()));
             }
             return;
         }
@@ -287,6 +288,25 @@ public final class KittyPower {
         HeroFx.play(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8F, 0.8F);
     }
 
+    private record SolidSpot(ResourceKey<Level> dimension, Vec3 pos) {
+    }
+
+    private static int ceilingY(ServerLevel level) {
+        return level.dimensionType().hasCeiling()
+                ? level.getMinBuildHeight() + level.dimensionType().logicalHeight()
+                : Integer.MAX_VALUE;
+    }
+
+    private static boolean safeSpot(ServerPlayer player, AABB box, Vec3 target, int ceiling) {
+        ServerLevel level = player.serverLevel();
+        if (target.y < level.getMinBuildHeight() + 1 || target.y + box.getYsize() > ceiling) {
+            return false;
+        }
+        AABB moved = box.move(target.subtract(player.position()));
+        return level.noCollision(player, moved) && !level.containsAnyLiquid(moved)
+                && !blockedPath(level, box, target.subtract(player.position()));
+    }
+
     private static void rescue(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         if (level.noCollision(player, player.getBoundingBox())) {
@@ -294,22 +314,43 @@ public final class KittyPower {
         }
         BlockPos origin = player.blockPosition();
         AABB box = player.getBoundingBox();
+        int ceiling = ceilingY(level);
         for (BlockPos offset : RESCUE_OFFSETS) {
             BlockPos at = origin.offset(offset);
-            if (at.getY() < level.getMinBuildHeight() + 1) {
-                continue;
-            }
             Vec3 target = new Vec3(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
-            AABB moved = box.move(target.subtract(player.position()));
-            if (level.noCollision(player, moved) && !level.containsAnyLiquid(moved)
-                    && !blockedPath(level, box, target.subtract(player.position()))) {
+            if (safeSpot(player, box, target, ceiling)) {
                 player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot());
                 return;
             }
         }
-        Vec3 last = LAST_SOLID.get(player.getUUID());
-        if (last != null) {
-            player.connection.teleport(last.x, last.y, last.z, player.getYRot(), player.getXRot());
+        for (int down = 9; down <= 64; down++) {
+            Vec3 target = new Vec3(origin.getX() + 0.5D, origin.getY() - down, origin.getZ() + 0.5D);
+            if (target.y < level.getMinBuildHeight() + 1) {
+                break;
+            }
+            if (safeSpot(player, box, target, ceiling)) {
+                player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot());
+                return;
+            }
+        }
+        SolidSpot last = LAST_SOLID.get(player.getUUID());
+        if (last != null && last.dimension().equals(level.dimension()) && last.pos().y + box.getYsize() <= ceiling
+                && level.noCollision(player, box.move(last.pos().subtract(player.position())))) {
+            player.connection.teleport(last.pos().x, last.pos().y, last.pos().z, player.getYRot(), player.getXRot());
+            return;
+        }
+        carve(player);
+    }
+
+    private static void carve(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        AABB box = player.getBoundingBox().deflate(0.01D);
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir() || state.is(PHASE_BLOCKING) || isReinforced(state) || state.getDestroySpeed(level, pos) < 0.0F) {
+                continue;
+            }
+            level.destroyBlock(pos.immutable(), true, player);
         }
     }
 

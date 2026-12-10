@@ -15,5 +15,8 @@ public final class SuitClientRegistration {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(SuitEntities.SUIT_MISSILE.get(), SuitMissileRenderer::new);
+        if (com.craisinlord.integrated_superheroes.compat.ModCompat.ANTARCHY) {
+            com.craisinlord.integrated_superheroes.compat.RoyalSuitAntarchyClient.registerRenderers(event);
+        }
     }
 }

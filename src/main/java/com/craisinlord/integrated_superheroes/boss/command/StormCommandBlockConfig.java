@@ -15,8 +15,8 @@ public final class StormCommandBlockConfig {
     public static final ModConfigSpec.BooleanValue OWNER_ONLY;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCKED_COMMANDS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCKED_TEXT;
-    private static final List<String> DEFAULT_BLOCKED_COMMANDS = List.of("gamemode", "defaultgamemode");
-    private static final List<String> DEFAULT_BLOCKED_TEXT = List.of("command_block", "storm_command_block", "run_command", "creative", "debug");
+    private static final List<String> DEFAULT_BLOCKED_COMMANDS = List.of("gamemode", "defaultgamemode", "loot");
+    private static final List<String> DEFAULT_BLOCKED_TEXT = List.of("command_block", "storm_command_block", "run_command", "creative", "debug", "loot_table", "pools", "set_contents");
     private static final Cache COMMANDS = new Cache();
     private static final Cache TEXT = new Cache();
 

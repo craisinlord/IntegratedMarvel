@@ -281,5 +281,19 @@
   "ability.thematic.fate_decree": "Decree of Nabu",
   "ability.thematic.darkseid_omega_beams": "Omega Beams",
   "ability.thematic.darkseid_boom_tube": "Boom Tube",
-  "ability.thematic.darkseid_omega_sanction": "Omega Sanction"
+  "ability.thematic.darkseid_omega_sanction": "Omega Sanction",
+  "entity.thematic.villain_doom": "Doctor Doom",
+  "entity.thematic.villain_doom_decoy": "Doctor Doom",
+  "entity.thematic.villain_doombot": "Doombot",
+  "item.thematic.villain_doom": "Doctor Doom",
+  "item.thematic.villain_doombot": "Doombot",
+  "item.thematic.villain_doom_spawn_egg": "Doctor Doom Spawn Egg",
+  "item.thematic.villain_doom_decoy_spawn_egg": "Doctor Doom (Doombot) Spawn Egg",
+  "item.thematic.villain_doombot_spawn_egg": "Doombot Spawn Egg",
+  "entity.thematic.villain_vader": "Darth Vader",
+  "entity.thematic.villain_stormtrooper": "Stormtrooper",
+  "item.thematic.villain_vader": "Darth Vader",
+  "item.thematic.villain_stormtrooper": "Stormtrooper",
+  "item.thematic.villain_vader_spawn_egg": "Darth Vader Spawn Egg",
+  "item.thematic.villain_stormtrooper_spawn_egg": "Stormtrooper Spawn Egg"
 }

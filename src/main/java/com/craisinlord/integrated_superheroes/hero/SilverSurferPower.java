@@ -28,6 +28,7 @@ public final class SilverSurferPower {
     public static final String ID = "power_cosmic_norrin_radd";
     public static final String BOARD = "silver_surfer_board";
     public static final String LANCE = "silver_surfer_cosmic_lance";
+    public static final String BARRIER = "silver_surfer_cosmic_barrier";
     public static final HeroPower.Toggle PRECISION = new HeroPower.Toggle("integrated_superheroes_on_silver_surfer_precision", "Precision Handling",
             () -> Items.COMPASS, false);
     public static final HeroPower.Toggle TRAIL = new HeroPower.Toggle("integrated_superheroes_off_silver_surfer_trail", "Silver Trail",
@@ -48,6 +49,7 @@ public final class SilverSurferPower {
             NeoForge.EVENT_BUS.addListener(SilverSurferPower::onLogin);
             NeoForge.EVENT_BUS.addListener(SilverSurferPower::onChangeDimension);
             SerumCostumes.register(ID, "thematic:silver_surfer");
+            CosmicBarrier.register();
             rogueMemory();
         }
         return new HeroPower(
@@ -59,6 +61,7 @@ public final class SilverSurferPower {
                 List.of(
                         new HeroPower.Ability(BOARD, "Board", SilverSurferPower::board),
                         HeroPower.Ability.of(LANCE, "Cosmic Lance", SilverSurferPower::cosmicLance),
+                        HeroPower.Ability.of(BARRIER, "Cosmic Barrier", SilverSurferPower::cosmicBarrier),
                         HeroToggles.WHEEL
                 ),
                 List.of(PRECISION, TRAIL),
@@ -66,11 +69,13 @@ public final class SilverSurferPower {
                     @Override
                     public void tick(ServerPlayer player) {
                         SurferBoardController.tick(player);
+                        CosmicBarrier.tick(player);
                     }
 
                     @Override
                     public void extract(ServerPlayer player) {
                         SurferBoardController.clear(player);
+                        CosmicBarrier.clear(player);
                     }
 
                     @Override
@@ -107,6 +112,13 @@ public final class SilverSurferPower {
                         (caster, target) -> caster instanceof ServerPlayer surfer ? KineticBurst.affects(surfer, target) : HeroCaster.foe(caster, target),
                         target -> HeroAbilities.runAsAbilityDamage(() -> target.hurt(player.damageSources().mobAttack(player), (float) damage))));
         return SilverSurferConfig.LANCE_COOLDOWN.get();
+    }
+
+    private static double cosmicBarrier(LivingEntity caster, int slot) {
+        if (caster instanceof Player surfer && !isSurfer(surfer)) {
+            return 0.0D;
+        }
+        return CosmicBarrier.raise(caster);
     }
 
     private static void lance(LivingEntity player, ParticleOptions glow, int maxTargets, BiPredicate<LivingEntity, LivingEntity> affects,

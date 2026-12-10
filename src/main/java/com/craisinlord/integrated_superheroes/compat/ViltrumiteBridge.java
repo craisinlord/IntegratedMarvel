@@ -37,6 +37,24 @@ public final class ViltrumiteBridge {
         }
     }
 
+    public static boolean cruising(Entity entity) {
+        if (!(entity instanceof ViltrumiteFlightPlayer flight)) {
+            return false;
+        }
+        FlightState state = flight.getFlightState();
+        return state == FlightState.CRUISE || state == FlightState.SONIC;
+    }
+
+    public static float cruiseSpeed(Entity entity) {
+        return entity instanceof ViltrumiteFlightPlayer flight ? flight.getFlightThrottle() * flight.getMaxFlightSpeed() : 0.0F;
+    }
+
+    public static void hover(Player player) {
+        if (cruising(player)) {
+            ((ViltrumiteFlightPlayer) player).handleFlightCollision();
+        }
+    }
+
     public static boolean isNpc(Entity entity) {
         return entity instanceof ViltrumiteFakePlayer;
     }
@@ -128,6 +146,13 @@ public final class ViltrumiteBridge {
         }
         if (!cape.equals(cosmetics.getViltrumiteCape())) {
             cosmetics.setViltrumiteCape(cape);
+        }
+    }
+
+    public static void setModel(ServerPlayer player, String model) {
+        ViltrumiteCosmeticsPlayer cosmetics = (ViltrumiteCosmeticsPlayer) player;
+        if (!model.equals(cosmetics.getViltrumiteModel())) {
+            cosmetics.setViltrumiteModel(model);
         }
     }
 

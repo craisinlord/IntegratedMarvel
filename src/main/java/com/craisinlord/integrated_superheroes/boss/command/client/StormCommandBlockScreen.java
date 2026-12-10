@@ -61,7 +61,7 @@ public class StormCommandBlockScreen extends Screen {
                 .withInitialValue(this.automatic)
                 .create(this.width / 2 + 2, 165, 100, 20, Component.translatable("advMode.triggering"), (button, value) -> this.automatic = value));
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, COMMAND_LABEL);
-        this.commandEdit.setMaxLength(StormCommandEditPayload.MAX_COMMAND_LENGTH);
+        this.commandEdit.setMaxLength(StormCommandEditPayload.PLAYER_COMMAND_LENGTH);
         this.commandEdit.setValue(this.command);
         this.addWidget(this.commandEdit);
         this.previousEdit = new EditBox(this.font, this.width / 2 - 150, PREVIOUS_Y, 276, 20, PREVIOUS_OUTPUT_LABEL);
