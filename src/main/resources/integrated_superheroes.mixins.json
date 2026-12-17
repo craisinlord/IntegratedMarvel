@@ -5,6 +5,7 @@
   "plugin": "com.craisinlord.integrated_superheroes.mixin.IntegratedSuperheroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SuitTableTabGuardMixin",
     "ThematicProgramServiceAccessor",
     "AnthologyBeamGriefMixin",
     "AlexsCavesEntityStateMixin",
@@ -153,6 +154,7 @@
     "ThematicMoveTickGuardMixin"
   ],
   "client": [
+    "EmiSuitRepairingHandlerMixin",
     "ThematicWalkControllerAccessor",
     "ThematicGunClientHandlerAccessor",
     "LegacyAgilityDashMixin",
