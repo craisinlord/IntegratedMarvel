@@ -1,0 +1,11 @@
+{
+  "name": "Cast Spell",
+  "category": "thematic:ability",
+  "icon": "minecraft:enchanted_book",
+  "pages": [
+    "Casts the spell picked on the Choose Spell wheel. Each spell has its own cooldown.",
+    "Hex Volley: 8 homing blasts. Aim at an enemy to send them all at it, or they split between enemies in front of you.",
+    "Mystic Cage: chains up to 4 enemies in lightning and holds them in place. Bosses are only slowed. Cast again to let go early.",
+    "Aegis: a shield that soaks up damage and stops projectiles. Cast again to blink where you're looking and blast the enemies there."
+  ]
+}

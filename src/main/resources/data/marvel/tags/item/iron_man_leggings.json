@@ -24,6 +24,10 @@
     {
       "id": "integrated_superheroes:tigers_eye_iron_man_leggings",
       "required": false
+    },
+    {
+      "id": "integrated_superheroes:poisonous_potato_iron_man_leggings",
+      "required": false
     }
   ]
 }

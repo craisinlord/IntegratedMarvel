@@ -31,11 +31,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.tintankgames.marvel.core.particles.EmissiveDustParticleOptions;
 import net.tintankgames.marvel.world.level.MarvelGameRules;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToDoubleFunction;
 
 public class SuitMissileEntity extends Projectile {
     public enum Kind {
@@ -43,7 +45,9 @@ public class SuitMissileEntity extends Projectile {
         ROCKET(0.6D, 1.2D, 0.03D, 0.0D, 80),
         ORDNANCE(0.6D, 2.0D, 0.10D, 15.0D, 140),
         GAUNTLET(1.6D, 1.6D, 0.0D, 0.0D, 100),
-        NUKE(0.6D, 1.2D, 0.02D, 3.0D, 300);
+        NUKE(0.6D, 1.2D, 0.02D, 3.0D, 300),
+        DOOM_BOLT(3.2D, 3.2D, 0.0D, 0.0D, 20),
+        DOOM_HEX(0.7D, 1.6D, 0.09D, 16.0D, 90);
 
         final double startSpeed;
         final double maxSpeed;
@@ -59,6 +63,10 @@ public class SuitMissileEntity extends Projectile {
             this.turnDegrees = turnDegrees;
             this.lifetime = lifetime;
         }
+
+        boolean magic() {
+            return this == DOOM_BOLT || this == DOOM_HEX;
+        }
     }
 
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(SuitMissileEntity.class, EntityDataSerializers.FLOAT);
@@ -66,6 +74,7 @@ public class SuitMissileEntity extends Projectile {
     private static final ResourceLocation ROCKET_TRAIL = ResourceLocation.fromNamespaceAndPath("scguns", "rocket_trail");
     private static final ResourceLocation ROCKET_EXPLOSION = ResourceLocation.fromNamespaceAndPath("scguns", "rocket_explosion");
     private static final double GAUNTLET_RANGE = 20.0D;
+    private static final int DOOM_GREEN = 0x3DFF5A;
 
     private LivingEntity target;
     private Vec3 targetPoint;
@@ -78,6 +87,7 @@ public class SuitMissileEntity extends Projectile {
     private boolean returning;
     private boolean reloaded;
     private boolean griefs = true;
+    private ToDoubleFunction<LivingEntity> damageScale;
     private final Set<UUID> pierced = new HashSet<>();
 
     public SuitMissileEntity(EntityType<? extends SuitMissileEntity> type, Level level) {
@@ -119,6 +129,11 @@ public class SuitMissileEntity extends Projectile {
         return this;
     }
 
+    public SuitMissileEntity damageScale(ToDoubleFunction<LivingEntity> scale) {
+        this.damageScale = scale;
+        return this;
+    }
+
     public void spawn() {
         level().addFreshEntity(this);
     }
@@ -149,7 +164,7 @@ public class SuitMissileEntity extends Projectile {
                 return;
             }
             if (++life > kind().lifetime) {
-                if (kind() == Kind.GAUNTLET) {
+                if (kind() == Kind.GAUNTLET || kind() == Kind.DOOM_BOLT) {
                     discard();
                 } else {
                     detonate(null);
@@ -187,7 +202,7 @@ public class SuitMissileEntity extends Projectile {
         if (targetPoint != null) {
             aim = targetPoint;
         } else {
-            if (tickCount % 4 == 0 && (target == null || !target.isAlive() || target.isRemoved()) && kind != Kind.ROCKET && getOwner() instanceof LivingEntity owner) {
+            if (tickCount % 4 == 0 && (target == null || !target.isAlive() || target.isRemoved()) && kind != Kind.ROCKET && kind != Kind.DOOM_BOLT && getOwner() instanceof LivingEntity owner) {
                 target = SuitTargeting.nearest(owner, position(), 16.0D);
             }
             if (target != null) {
@@ -254,6 +269,18 @@ public class SuitMissileEntity extends Projectile {
     }
 
     private void trail(Vec3 motion) {
+        if (kind().magic()) {
+            int steps = Math.max(2, (int) Math.ceil(motion.length() / 0.35D));
+            EmissiveDustParticleOptions glow = new EmissiveDustParticleOptions(DOOM_GREEN, scale());
+            for (int i = 0; i < steps; i++) {
+                Vec3 at = position().add(motion.scale(i / (double) steps));
+                level().addParticle(glow, true, at.x, at.y, at.z, 0.0D, 0.0D, 0.0D);
+            }
+            if (random.nextInt(3) == 0) {
+                level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+            }
+            return;
+        }
         Vec3 back = motion.lengthSqr() > 1.0E-6D ? motion.normalize().scale(-0.4D * scale()) : Vec3.ZERO;
         double x = getX() + back.x;
         double y = getY() + back.y;
@@ -328,14 +355,22 @@ public class SuitMissileEntity extends Projectile {
         }
         if (damage > 0.0F && getOwner() instanceof LivingEntity owner) {
             if (direct instanceof LivingEntity living) {
-                hurt(owner, living, damage);
+                hurt(owner, living, scaled(living, damage));
             }
             if (splashRadius > 0.0D) {
                 for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(splashRadius),
                         entity -> entity != direct && SuitTargeting.canHit(owner, entity) && entity.distanceToSqr(this) <= splashRadius * splashRadius)) {
-                    hurt(owner, nearby, damage * splashFactor);
+                    hurt(owner, nearby, scaled(nearby, damage * splashFactor));
                 }
             }
+        }
+        if (kind().magic()) {
+            double spread = Math.max(0.3D, splashRadius * 0.3D);
+            level.sendParticles(new EmissiveDustParticleOptions(DOOM_GREEN, 1.4F), getX(), getY(), getZ(), 18, spread, spread, spread, 0.0D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 6, spread, spread, spread, 0.1D);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.6F, 0.7F + random.nextFloat() * 0.2F);
+            discard();
+            return;
         }
         if (kind() == Kind.ROCKET) {
             boolean griefing = level.getGameRules().getBoolean(MarvelGameRules.RULE_SUPERPOWERGRIEFING) && ownerGriefs();
@@ -384,7 +419,15 @@ public class SuitMissileEntity extends Projectile {
         }
     };
 
-    private static void hurt(LivingEntity owner, LivingEntity target, float amount) {
+    private float scaled(LivingEntity living, float amount) {
+        return damageScale == null ? amount : (float) (amount * damageScale.applyAsDouble(living));
+    }
+
+    private void hurt(LivingEntity owner, LivingEntity target, float amount) {
+        if (kind().magic()) {
+            SuitTargeting.pulse(owner, target, amount);
+            return;
+        }
         SuitTargeting.hit(owner, target, amount);
     }
 

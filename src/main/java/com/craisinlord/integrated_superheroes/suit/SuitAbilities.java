@@ -54,6 +54,7 @@ public final class SuitAbilities {
     public static final String BLOODGLASS_BURST = "suit_bloodglass_burst";
     public static final String PRIMAL_QUAKE = "suit_primal_quake";
     public static final String AMBUSH = "suit_ambush";
+    public static final String HOT_POTATO = "suit_hot_potato";
     public static final String INVERT = "suit_invert";
     public static final String ROYAL_BOUNDARY = "suit_royal_boundary";
 
@@ -94,8 +95,9 @@ public final class SuitAbilities {
         register(new SuitAbility(BLOODGLASS_BURST, "Bloodglass Burst", () -> SuitAbilityConfig.BLOODGLASS_BURST, MaterialSuitAbilities::bloodglassBurst));
         register(new SuitAbility(PRIMAL_QUAKE, "Primal Quake", () -> SuitAbilityConfig.PRIMAL_QUAKE, MaterialSuitAbilities::primalQuake));
         register(new SuitAbility(AMBUSH, "Ambush", () -> SuitAbilityConfig.AMBUSH, MaterialSuitAbilities::ambush));
+        register(new SuitAbility(HOT_POTATO, "Hot Potato", () -> SuitAbilityConfig.HOT_POTATO, PotatoIronManSuit::hotPotato));
         register(new SuitAbility(INVERT, "Invert", () -> SuitAbilityConfig.INVERT, MaterialSuitAbilities::invert));
-        register(new SuitAbility(ROYAL_BOUNDARY, "Royal Boundary", () -> SuitAbilityConfig.ROYAL_BOUNDARY, MaterialSuitAbilities::royalBoundary));
+        register(new SuitAbility(ROYAL_BOUNDARY, "Kneel", () -> SuitAbilityConfig.ROYAL_BOUNDARY, MaterialSuitAbilities::royalKneel));
 
         List<String> core = List.of(AFTERBURNER, MICRO_MISSILES, LANDING);
         loadout("iron_man_mark_1", SHOULDER_ROCKET);
@@ -126,6 +128,7 @@ public final class SuitAbilities {
         loadout("blood_crystal_iron_man", AFTERBURNER, MICRO_MISSILES, LANDING, BLOODGLASS_BURST);
         loadout("primordial_iron_man", AFTERBURNER, MICRO_MISSILES, MAGNET_PULSE, PRIMAL_QUAKE);
         loadout("tigers_eye_iron_man", AFTERBURNER, MICRO_MISSILES, OVERCHARGE, AMBUSH);
+        loadout("poisonous_potato_iron_man", AFTERBURNER, MICRO_MISSILES, LANDING, HOT_POTATO);
         loadout("war_machine_mark_1", AFTERBURNER, ORDNANCE_DROP, GRENADE_LAUNCHER);
         loadout("war_machine_mark_2", MICRO_MISSILES, ORDNANCE_DROP, NUCLEAR_MISSILE);
         loadout("iron_patriot", MICRO_MISSILES, ORDNANCE_DROP, RALLY);

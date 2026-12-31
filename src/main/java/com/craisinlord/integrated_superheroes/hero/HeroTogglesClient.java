@@ -1,6 +1,7 @@
 package com.craisinlord.integrated_superheroes.hero;
 
 import com.craisinlord.integrated_superheroes.IntegratedSuperheroes;
+import com.stxllarplanes.marvellegacy.client.gui.overlay.wheel.WheelOverlay;
 import com.stxllarplanes.marvellegacy.client.gui.overlay.wheel.WheelOverlayHandler;
 import com.stxllarplanes.marvellegacy.client.gui.overlay.wheel.WheelSlice;
 import com.stxllarplanes.marvellegacy.data.PlayerData;
@@ -52,6 +53,20 @@ public final class HeroTogglesClient {
             if (wheel != null) {
                 setWheelOpen(player, wheel, data, keys[slot].isDown());
             }
+        }
+    }
+
+    // Every Marvel Legacy sync replaces the client's states, dropping the WheelOpen_ one its wheels need to close.
+    // Pressing the key adds it back each tick, so an open wheel without one belongs to nobody.
+    @SubscribeEvent
+    public static void closeOrphanedWheel(ClientTickEvent.Post event) {
+        if (!WheelOverlayHandler.isWheelOpen) {
+            return;
+        }
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || HeroPowers.data(player).getStates().stream().noneMatch(state -> state.startsWith("WheelOpen_"))) {
+            WheelOverlay.close();
+            WheelOverlayHandler.isWheelOpen = false;
         }
     }
 

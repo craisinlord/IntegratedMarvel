@@ -1,0 +1,8 @@
+{
+  "name": "Choose Spell",
+  "category": "thematic:ability",
+  "icon": "minecraft:enchanted_book",
+  "pages": [
+    "Opens the spell wheel: Hex Volley, Mystic Cage and Aegis."
+  ]
+}

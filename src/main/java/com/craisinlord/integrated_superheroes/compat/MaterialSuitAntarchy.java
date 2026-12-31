@@ -4,9 +4,8 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.bloodglass.BloodglassAccess;
-import com.craisinlord.antarchy.content.effect.RoyalBoundaryManager;
+import com.craisinlord.antarchy.content.effect.RoyalKneelManager;
 import com.craisinlord.antarchy.content.enchantment.AntarchyEnchantments;
-import com.craisinlord.antarchy.content.entity.nightmare.NightmareBiteEntity;
 import com.craisinlord.antarchy.content.item.RoyalAssailantArmorItem;
 import com.craisinlord.antarchy.content.item.TigerEyeArmorUtil;
 import com.craisinlord.antarchy.content.item.royal.RoyalGearHelper;
@@ -15,9 +14,12 @@ import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageController;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +39,12 @@ public final class MaterialSuitAntarchy {
     }
 
     public static void nightmareBite(ServerLevel level, LivingEntity target) {
-        NightmareBiteEntity.spawnTelegraphAt(level, target, true);
+        double y = target.getY(0.55D);
+        double spread = target.getBbWidth() * 0.4D;
+        level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), y, target.getZ(), 2, spread, 0.2D, spread, 0.0D);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, target.getX(), y, target.getZ(), 10, spread, 0.3D, spread, 0.02D);
+        level.playSound(null, target.getX(), y, target.getZ(), AntarchySoundEvents.NIGHTMARE_BITE.get(), SoundSource.HOSTILE, 0.75F,
+                0.86F + level.random.nextFloat() * 0.1F);
     }
 
     public static void dread(LivingEntity target, int ticks) {
@@ -53,7 +60,8 @@ public final class MaterialSuitAntarchy {
     }
 
     public static ParticleOptions crystalShards() {
-        return new BlockParticleOption(ParticleTypes.BLOCK, AntarchyObjects.BLOOD_CRYSTAL_CRYSTAL.get().defaultBlockState());
+        return new BlockParticleOption(ParticleTypes.BLOCK,
+                BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("antarchy", "blood_crystal_cluster")).defaultBlockState());
     }
 
     public static int spendBloodglass(ServerPlayer player) {
@@ -100,8 +108,8 @@ public final class MaterialSuitAntarchy {
         RoyalAssailantArmorItem.toggleInversion(player);
     }
 
-    public static boolean royalBoundary(ServerPlayer player) {
-        return RoyalBoundaryManager.activate(player);
+    public static boolean royalKneel(ServerPlayer player) {
+        return RoyalKneelManager.activate(player);
     }
 
     public static boolean camouflaged(Player player) {

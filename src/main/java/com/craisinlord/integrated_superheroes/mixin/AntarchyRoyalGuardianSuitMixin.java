@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 
 @Mixin(value = RoyalGuardianArmorItem.class, remap = false)
 public abstract class AntarchyRoyalGuardianSuitMixin {
-    @WrapOperation(method = "judgmentDamageMultiplier", constant = @Constant(classValue = RoyalGuardianArmorItem.class))
+    @WrapOperation(method = "noDamageChance(Lnet/minecraft/world/entity/player/Player;)D", constant = @Constant(classValue = RoyalGuardianArmorItem.class))
     private static boolean integratedSuperheroes$guardianSuit(Object item, Operation<Boolean> original) {
         return original.call(item) || AntarchyIronManSuits.isPiece(item, RoyalIronManSuits.GUARDIAN);
     }

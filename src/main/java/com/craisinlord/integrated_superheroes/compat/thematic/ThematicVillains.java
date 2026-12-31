@@ -32,6 +32,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -94,6 +95,7 @@ public final class ThematicVillains {
     private static final String PLAYER_COOLDOWN = "integrated_superheroes_living_villain_next";
     private static final String BLACK_ADAM_COOLDOWN = "integrated_superheroes_black_adam_next";
     private static final String ESCAPEE_COOLDOWN = "integrated_superheroes_escapee_next";
+    private static final String ESCAPEE_UNLOCKED = "integrated_superheroes_escapee_unlocked";
     private static final TagKey<Biome> DESERTS = TagKey.create(Registries.BIOME, ResourceLocation.parse("c:is_desert"));
     private static final int CHECK_TICKS = 600;
     private static final Map<Entity, Tracked> TRACKED = new WeakHashMap<>();
@@ -423,9 +425,10 @@ public final class ThematicVillains {
         }
         for (ServerPlayer player : level.players()) {
             if ((now + player.getId() * 20L) % CHECK_TICKS == 0L && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+                boolean escapees = escapeesUnlocked(player);
                 if (overworld) {
-                    checkSpawns(level, player);
-                } else {
+                    checkSpawns(level, player, escapees);
+                } else if (escapees) {
                     checkCaveEscapee(level, player, caveChance);
                 }
             }
@@ -574,7 +577,7 @@ public final class ThematicVillains {
         return mob;
     }
 
-    private static void checkSpawns(ServerLevel level, ServerPlayer player) {
+    private static void checkSpawns(ServerLevel level, ServerPlayer player, boolean escapees) {
         BlockPos pos = player.blockPosition();
         boolean outdoors = level.canSeeSky(pos.above());
         if (outdoors && level.isThundering() && roll(level, VillainConfig.REVERSE_FLASH_CHANCE.get()) && ready(player)) {
@@ -603,7 +606,7 @@ public final class ThematicVillains {
                 }
             }
         }
-        if (outdoors && level.isNight() && !level.isRaining() && VillainConfig.ESCAPEE_SPAWNS.get()
+        if (escapees && outdoors && level.isNight() && !level.isRaining() && VillainConfig.ESCAPEE_SPAWNS.get()
                 && roll(level, VillainConfig.ESCAPEE_CHANCE.get()) && ready(player, ESCAPEE_COOLDOWN) && !typeNear(level, player.position(), ESCAPEE, 128.0D)) {
             Vec3 at = surfaceSpot(level, player.position(), 20.0D, 32.0D);
             if (at != null && spawn(level, ESCAPEE, at, null) != null) {
@@ -655,6 +658,21 @@ public final class ThematicVillains {
 
     private static void cooldown(ServerPlayer player, String key, int minutes) {
         player.getPersistentData().putLong(key, System.currentTimeMillis() + minutes * 60000L);
+    }
+
+    /** Unlocks for good, through death too, the first time a player is seen wearing enough armor. */
+    private static boolean escapeesUnlocked(ServerPlayer player) {
+        double needed = VillainConfig.ESCAPEE_ARMOR_SCORE.get();
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        if (needed <= 0.0D || persisted.getBoolean(ESCAPEE_UNLOCKED)) {
+            return true;
+        }
+        if (player.getAttributeValue(Attributes.ARMOR) + player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) < needed) {
+            return false;
+        }
+        persisted.putBoolean(ESCAPEE_UNLOCKED, true);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        return true;
     }
 
     private static boolean crewReady(ServerPlayer player) {

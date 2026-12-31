@@ -21,6 +21,7 @@ function forcePowers(prefix, icon, moves) {
     component(prefix + "_force_wheel", component => {
         component.traits({ wheelIcon: icon });
         component.press();
+        component.cooldown();
         component.wheel({ color: "#1A0505", accent: "#D41414" }, wheel => {
             moves.forEach(move => {
                 wheel.entry(move[0], { icon: move[1], label: "ability.thematic." + move[0] }, pick => {
@@ -28,7 +29,7 @@ function forcePowers(prefix, icon, moves) {
                         pick.setFlag(flagOf(prefix, other), { value: other[0] === move[0] });
                     });
                     pick.sound("opposing_force:laser_blade_swing", { volume: 0.6, pitch: 1.4 });
-                    pick.notify(move[2], { who: "wearer", color: "red" });
+                    pick.notify(move[2], { who: "self", color: "red" });
                 });
             });
         });
@@ -39,6 +40,7 @@ function forcePowers(prefix, icon, moves) {
         component.press(press => {
             useChain(prefix, ordered, 0, press);
         });
+        component.cooldown();
     });
 }
 

@@ -139,6 +139,9 @@ public final class SuitAbilityConfig {
     public static Settings AMBUSH;
     public static ModConfigSpec.DoubleValue AMBUSH_RANGE;
     public static ModConfigSpec.DoubleValue AMBUSH_HIDDEN_MULTIPLIER;
+    public static Settings HOT_POTATO;
+    public static ModConfigSpec.DoubleValue HOT_POTATO_RADIUS;
+    public static ModConfigSpec.DoubleValue HOT_POTATO_BURN_SECONDS;
     public static Settings INVERT;
     public static Settings ROYAL_BOUNDARY;
 
@@ -383,6 +386,12 @@ public final class SuitAbilityConfig {
         AMBUSH_RANGE = builder.defineInRange("range", 24.0D, 1.0D, 128.0D);
         AMBUSH_HIDDEN_MULTIPLIER = builder.comment("Damage multiplier when you are camouflaged or the target is not targeting you.")
                 .defineInRange("hiddenMultiplier", 2.0D, 1.0D, 100.0D);
+        builder.pop();
+
+        builder.push("hotPotato");
+        HOT_POTATO = settings(builder, 10.0D, 8.0D, 2.0D);
+        HOT_POTATO_RADIUS = builder.defineInRange("radius", 3.0D, 0.5D, 32.0D);
+        HOT_POTATO_BURN_SECONDS = builder.defineInRange("burnSeconds", 6.0D, 0.0D, 60.0D);
         builder.pop();
 
         builder.push("invert");

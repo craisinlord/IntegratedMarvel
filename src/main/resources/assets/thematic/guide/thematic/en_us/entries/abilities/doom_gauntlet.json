@@ -1,8 +1,10 @@
 {
-  "name": "Gauntlet Array",
+  "name": "Concussive Gauntlets",
   "category": "thematic:ability",
   "icon": "minecraft:emerald",
   "pages": [
-    "Fire a piercing green tech beam through up to three enemies, leaving one infernal sigil at its impact point. The sigil damages and weakens enemies for six seconds. A new shot replaces the old field. Four-second base cooldown. Doom Ascendant empowers the beam. Requires the complete Doctor Doom armor set."
+    "Tap to fire a green bolt that bursts on impact. Keep holding to charge a Plasma Beam that goes through up to 8 enemies. While the beam recharges, holding keeps firing bolts.",
+    "The beam leaves a sigil where it lands. The sigil hurts and weakens enemies inside it, and your spells and Doom Ascendant hit them for 1.5 times the damage.",
+    "With empty hands, your punches do extra damage and arc to one enemy nearby. In fast flight, look down and sneak to dive onto enemies."
   ]
 }

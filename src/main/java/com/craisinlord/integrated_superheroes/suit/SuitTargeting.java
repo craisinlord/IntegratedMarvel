@@ -3,6 +3,7 @@ package com.craisinlord.integrated_superheroes.suit;
 import com.craisinlord.integrated_superheroes.IntegratedSuperheroes;
 import com.craisinlord.integrated_superheroes.hero.HeroAbilities;
 import com.craisinlord.integrated_superheroes.hero.HeroCaster;
+import com.craisinlord.integrated_superheroes.hero.HeroHits;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +43,11 @@ public final class SuitTargeting {
     public static void hit(LivingEntity attacker, LivingEntity target, float amount) {
         target.invulnerableTime = 0;
         HeroAbilities.runAsSuitDamage(() -> target.hurt(attack(attacker), amount));
+    }
+
+    public static void pulse(LivingEntity attacker, LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        HeroAbilities.runAsSuitDamage(() -> HeroHits.pulse(attacker, target, attack(attacker), amount));
     }
 
     public static boolean canHit(LivingEntity shooter, Entity entity) {

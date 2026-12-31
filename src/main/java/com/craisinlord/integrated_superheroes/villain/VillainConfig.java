@@ -46,6 +46,7 @@ public final class VillainConfig {
     public static final ModConfigSpec.DoubleValue JOKER_CHANCE;
     public static final ModConfigSpec.BooleanValue ESCAPEE_SPAWNS;
     public static final ModConfigSpec.DoubleValue ESCAPEE_CHANCE;
+    public static final ModConfigSpec.DoubleValue ESCAPEE_ARMOR_SCORE;
     public static final ModConfigSpec.DoubleValue KRYPTONIAN_BLOOD_CHANCE;
     public static final ModConfigSpec.DoubleValue MARTIAN_BLOOD_CHANCE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALIEN_BLOOD_MOBS;
@@ -158,6 +159,9 @@ public final class VillainConfig {
         ESCAPEE_CHANCE = builder.comment("Chance per check (every 30 seconds, per player outdoors on a clear Overworld night) that a Phantom Zone Escapee appears.",
                         "Uses the Escapee cooldown.")
                 .defineInRange("escapeeChance", 0.015D, 0.0D, 1.0D);
+        ESCAPEE_ARMOR_SCORE = builder.comment("Armor plus armor toughness a player must have worn at least once before Phantom Zone Escapees come for them, in any dimension.",
+                        "A full diamond set is 28. Once reached it stays unlocked for that player. 0 turns the requirement off.")
+                .defineInRange("escapeeArmorScore", 26.0D, 0.0D, 4096.0D);
         ESCAPEE_CAVE_DIMENSIONS = builder.comment("Dimensions without open sky where a Phantom Zone Escapee can break through at any time, as dimension=chance per check",
                         "(every 30 seconds, per player). They land on solid ground near the player. Uses the Escapee cooldown.")
                 .defineListAllowEmpty("escapeeCaveDimensions", List.of("antarchy:thoraxis=0.04"), () -> "", entry -> entry instanceof String);

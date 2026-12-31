@@ -68,6 +68,9 @@ public final class IntegratedSuperheroes {
             com.craisinlord.integrated_superheroes.suit.AntarchyIronManSuits.register(modEventBus);
             com.craisinlord.integrated_superheroes.compat.RoyalSuitAntarchy.register(modEventBus);
         }
+        if (com.craisinlord.integrated_superheroes.compat.ModCompat.POISONOUS_POTATO) {
+            com.craisinlord.integrated_superheroes.suit.PotatoIronManSuit.register(modEventBus);
+        }
         IronManEnergy.register(modEventBus);
         if (com.craisinlord.integrated_superheroes.compat.ModCompat.SCORCHED_GUNS) {
             com.craisinlord.integrated_superheroes.compat.ScorchedGunsTurret.register();

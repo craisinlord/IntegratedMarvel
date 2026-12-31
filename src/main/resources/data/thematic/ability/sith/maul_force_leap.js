@@ -23,7 +23,7 @@ component(component => {
 
     component.phase("charging", phase => {
         phase.lasts(tuned("charge_lasts"));
-        phase.animation("feral_leap", { fadeIn: 0.1, hold: "state" });
+        phase.animation("feral_leap", { blend: 0.1, hold: "state" });
         phase.every(0.2, every => {
             every.particles("minecraft:large_smoke", { anchor: "feet", count: 3, spread: [0.3, 0.05, 0.3], speed: 0.01 });
         });

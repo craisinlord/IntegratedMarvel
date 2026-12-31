@@ -68,6 +68,7 @@ public final class IronManSuits {
         suit(builder, "royal_guardian_iron_man", 7, 16, 12, 7, 8.0, 68, 7, 290, 3.0, 2400, 1.0);
         suit(builder, "nightmare_iron_man", 6, 15, 10, 5, 4.8, 62, 8, 256, 2.89, 1500, 1.0);
         suit(builder, "blood_crystal_iron_man", 4, 10, 7, 4, 3.0, 14, 14, 44, 1.26, 120, 0.5);
+        suit(builder, "poisonous_potato_iron_man", 4, 10, 7, 4, 3.0, 14, 14, 44, 1.26, 120, 0.5);
         suit(builder, "primordial_iron_man", 6, 13, 10, 5, 4.25, 44, 10, 169, 2.38, 800, 0.85);
         suit(builder, "tigers_eye_iron_man", 4, 11, 8, 4, 3.25, 19, 13, 112, 1.48, 210, 0.55);
         suit(builder, "war_machine_mark_1", 4, 9, 7, 4, 3.0, 13, 14, 40, 1.2, 120, 0.5);

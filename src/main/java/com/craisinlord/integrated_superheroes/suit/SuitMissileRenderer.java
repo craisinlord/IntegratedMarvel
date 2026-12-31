@@ -29,6 +29,9 @@ public class SuitMissileRenderer extends EntityRenderer<SuitMissileEntity> {
 
     @Override
     public void render(SuitMissileEntity missile, float yaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        if (missile.kind().magic()) {
+            return;
+        }
         Vec3 motion = missile.getDeltaMovement();
         if (motion.lengthSqr() < 1.0E-6D) {
             motion = Vec3.directionFromRotation(missile.getXRot(), missile.getYRot());

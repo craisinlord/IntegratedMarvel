@@ -106,6 +106,7 @@ public final class ScorchedGunsTurret {
         return found;
     }
 
+    /** Skips infinite-ammo guns (Infinity Corndog) and food rounds, so the turret never copies those guns or eats the player's food. */
     private static Map<Item, GunItem> collect() {
         Map<Item, GunItem> best = new HashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
@@ -114,13 +115,14 @@ public final class ScorchedGunsTurret {
             }
             Gun gun = candidate.getGun();
             FireMode mode = gun.getGeneral().getFireMode();
-            if (FireMode.BEAM.equals(mode) || FireMode.SEMI_BEAM.equals(mode)) {
+            if (FireMode.BEAM.equals(mode) || FireMode.SEMI_BEAM.equals(mode) || gun.getGeneral().getInfiniteAmmo()) {
                 continue;
             }
             for (Gun.Projectile projectile : gun.getAcceptedProjectiles()) {
                 Item ammo = projectile.getItem();
                 ResourceLocation key = BuiltInRegistries.ITEM.getKey(ammo);
-                if (projectile.firesArrows() || projectile.getDamage() <= 0.0F || key.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
+                if (projectile.firesArrows() || projectile.getDamage() <= 0.0F || key.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)
+                        || ammo.components().has(DataComponents.FOOD)) {
                     continue;
                 }
                 GunItem current = best.get(ammo);

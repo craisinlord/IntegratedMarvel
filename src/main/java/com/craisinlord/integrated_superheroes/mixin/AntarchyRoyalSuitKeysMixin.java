@@ -1,5 +1,7 @@
 package com.craisinlord.integrated_superheroes.mixin;
 
+import com.craisinlord.antarchy.content.client.RoyalInversionClientHandler;
+import com.craisinlord.antarchy.content.client.RoyalKneelClientHandler;
 import com.craisinlord.integrated_superheroes.suit.AntarchyIronManSuits;
 import com.craisinlord.integrated_superheroes.suit.RoyalIronManSuits;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -11,14 +13,11 @@ import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(targets = {
-        "com.craisinlord.antarchy.neoforge.client.RoyalInversionClientHandler",
-        "com.craisinlord.antarchy.neoforge.client.RoyalBoundaryClientHandler"
-}, remap = false)
+@Mixin(value = {RoyalInversionClientHandler.class, RoyalKneelClientHandler.class}, remap = false)
 public abstract class AntarchyRoyalSuitKeysMixin {
-    @WrapOperation(method = "onClientTick", at = @At(value = "INVOKE",
-            target = "Lnet/neoforged/neoforge/network/PacketDistributor;sendToServer(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;[Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V"))
-    private static void integratedSuperheroes$suitKeysOwnThis(CustomPacketPayload payload, CustomPacketPayload[] rest, Operation<Void> original) {
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE",
+            target = "Lcom/craisinlord/antarchy/content/network/AntarchyNetwork;sendToServer(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V"))
+    private static void integratedSuperheroes$suitKeysOwnThis(CustomPacketPayload payload, Operation<Void> original) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             Item chest = minecraft.player.getItemBySlot(EquipmentSlot.CHEST).getItem();
@@ -26,6 +25,6 @@ public abstract class AntarchyRoyalSuitKeysMixin {
                 return;
             }
         }
-        original.call(payload, rest);
+        original.call(payload);
     }
 }

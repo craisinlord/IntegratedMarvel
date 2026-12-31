@@ -1,10 +1,8 @@
 package com.craisinlord.integrated_superheroes.compat;
 
 import com.craisinlord.antarchy.content.entity.OctopusBombEntity;
-import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyOrbEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBlackHoleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBoltEntity;
-import com.craisinlord.antarchy.content.entity.royal.RoyalElementalProjectileEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalIceSpikeEntity;
 import com.craisinlord.antarchy.content.entity.royal.beam.RoyalBeamElement;
 import com.craisinlord.integrated_superheroes.api.RogueMemory;
@@ -12,6 +10,7 @@ import com.craisinlord.integrated_superheroes.hero.HeroAbilities;
 import com.craisinlord.integrated_superheroes.hero.HeroFx;
 import com.craisinlord.integrated_superheroes.hero.RogueKit;
 import com.craisinlord.integrated_superheroes.hero.RogueMemories;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,9 +21,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Optional;
 
 public final class RogueAntarchyMemories {
     private RogueAntarchyMemories() {
@@ -63,13 +67,11 @@ public final class RogueAntarchyMemories {
                     List<RoyalBeamElement> elements = List.of(RoyalBeamElement.FIRE, RoyalBeamElement.ICE, RoyalBeamElement.LIGHTNING, RoyalBeamElement.KING_GOLD);
                     for (int i = 0; i < elements.size(); i++) {
                         Vec3 direction = Vec3.directionFromRotation(player.getXRot(), player.getYRot() - 12.0F + i * 8.0F);
-                        Vec3 from = player.getEyePosition().add(direction.scale(1.0D));
-                        RoyalElementalProjectileEntity projectile = RoyalElementalProjectileEntity.create(level, player, elements.get(i), from, direction);
-                        if (projectile != null) {
-                            projectile.setOwner(player);
-                            projectile.shoot(direction.x, direction.y, direction.z, 1.4F, 0.0F);
-                            RogueKit.add(level, projectile);
+                        Entity entity = RogueKit.entity("antarchy:royal_bolt").create(player, level);
+                        if (entity instanceof RoyalBoltEntity bolt) {
+                            bolt.setElement(elements.get(i));
                         }
+                        RogueKit.fire(player, level, entity, direction, 1.4D);
                     }
                     HeroFx.play(player, SoundEvents.EVOKER_CAST_SPELL, 1.5F, 0.7F);
                     return 6.0D;
@@ -142,11 +144,14 @@ public final class RogueAntarchyMemories {
                 .build());
         RogueMemories.reg("antarchy:brutalfly", RogueKit.memory("antarchy/brutalfly", "Brutalfly")
                 .active("Toxic Orb", RogueKit.shoot((player, level) -> {
-                    Entity entity = RogueKit.entity("antarchy:brutalfly_orb").create(player, level);
-                    if (entity instanceof BrutalflyOrbEntity orb) {
-                        orb.setOrbVariant(player.getRandom().nextBoolean() ? BrutalflyOrbEntity.OrbVariant.POISON : BrutalflyOrbEntity.OrbVariant.STICKY);
-                    }
-                    return entity;
+                    // Brutalfly orbs only hit things during the boss's own attack, so throw the same effects as a splash.
+                    boolean poison = player.getRandom().nextBoolean();
+                    ItemStack orb = new ItemStack(Items.SPLASH_POTION);
+                    orb.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(poison ? 0x6FBF3A : 0xD9A441),
+                            List.of(new MobEffectInstance(poison ? MobEffects.POISON : MobEffects.MOVEMENT_SLOWDOWN, 100, poison ? 1 : 2))));
+                    ThrownPotion thrown = new ThrownPotion(level, player);
+                    thrown.setItem(orb);
+                    return thrown;
                 }, 1.3D, 1, 0.0F, 3.0D, SoundEvents.SLIME_SQUISH))
                 .passive(RogueKit.effects(RogueKit.fx(MobEffects.SLOW_FALLING, 0)))
                 .build());

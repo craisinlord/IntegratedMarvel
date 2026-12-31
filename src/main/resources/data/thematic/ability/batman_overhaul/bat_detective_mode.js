@@ -27,7 +27,7 @@ component(component => {
     });
     component.visual("thematic:vision", {
         shader: "none",
-        when: { state: "watching" },
+        when: "active",
         accent: 0x5555FF,
         label: "Detective Mode",
         icon: "minecraft:lapis_lazuli",

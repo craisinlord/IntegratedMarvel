@@ -15,8 +15,12 @@
       }
     },
     {
-      "identifier": "doom_aegis",
+      "identifier": "doom_cast",
       "keybind": "key.thematic.ability_2"
+    },
+    {
+      "identifier": "doom_spells",
+      "keybind": "key.thematic.ability_3"
     },
     {
       "identifier": "doom_ascendant",

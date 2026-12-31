@@ -24,16 +24,13 @@ item("thematic:melee", shield => {
         raise.stackState("raised", { op: "start_timer", seconds: 0.25 });
         raise.sound("minecraft:item.shield.block", { volume: 0.8, pitch: 1.0 });
     }));
-    shield.onIncomingProjectile({ if: { stackTimer: "bubble" } }, incoming => {
+    shield.onIncomingProjectile({ if: { any: [{ stackTimer: "bubble" }, { stackTimer: "raised" }] } }, incoming => {
         incoming.cancelEvent();
         incoming.deflectProjectile();
-        incoming.sound("minecraft:item.shield.block", { pitch: 1.4 });
-    });
-    shield.onIncomingProjectile({ if: { stackTimer: "raised" } }, incoming => {
-        incoming.cancelEvent();
-        incoming.deflectProjectile();
-        incoming.sound("minecraft:item.shield.block", { pitch: 1.8 });
-        incoming.notify("Perfect block!", { color: "green" });
+        incoming.when({ stackTimer: "raised" }, perfect => {
+            perfect.sound("minecraft:item.shield.block", { pitch: 1.8 });
+            perfect.notify("Perfect block!", { color: "green" });
+        }, dome => dome.sound("minecraft:item.shield.block", { pitch: 1.4 }));
     });
     shield.onHeldTick({ every: 10 }, held => held.when({ stackTimer: "bubble" },
         up => up.particleDome("dome_only", { particle: dust("$stack_color", 0.8), radius: 3, count: 30 })));

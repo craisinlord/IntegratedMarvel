@@ -169,11 +169,11 @@ public final class MaterialSuitAbilities {
         return SuitAbility.Result.FIRED;
     }
 
-    static SuitAbility.Result royalBoundary(SuitContext context) {
+    static SuitAbility.Result royalKneel(SuitContext context) {
         if (!ModCompat.ANTARCHY || !(context.caster() instanceof ServerPlayer player)) {
             return SuitAbility.Result.FAILED;
         }
-        return MaterialSuitAntarchy.royalBoundary(player) ? SuitAbility.Result.FIRED : SuitAbility.Result.FAILED;
+        return MaterialSuitAntarchy.royalKneel(player) ? SuitAbility.Result.FIRED : SuitAbility.Result.FAILED;
     }
 
     static SuitAbility.Result ambush(SuitContext context) {
